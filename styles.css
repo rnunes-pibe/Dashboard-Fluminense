@@ -3807,3 +3807,38 @@ html[data-theme="light"] .adv-stats-table tbody td:nth-child(9) { color: #9a6b16
     min-width: 40px;
   }
 }
+
+/* V4.0.20 (ajuste) — Cabeçalho congelado nas tabelas de Estatísticas por Adversário (Público e Clássicos) */
+#content-estatisticas > .overflow-x-auto,
+#content-classicos-estatisticas > .overflow-x-auto {
+  max-height: 70vh;
+  overflow-x: auto;
+  overflow-y: auto;
+  border-radius: 0.75rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.adv-stats-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.adv-stats-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #16231f;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+html[data-theme="light"] .adv-stats-table thead th {
+  background: #104C37 !important;
+  box-shadow: 0 1px 0 rgba(197, 160, 89, 0.25);
+}
+
+@media (max-width: 767px) {
+  #content-estatisticas .adv-stats-table thead th:first-child,
+  #content-classicos-estatisticas .adv-stats-table thead th:first-child {
+    z-index: 12;
+  }
+}

@@ -1,4 +1,4 @@
-const DASHBOARD_VERSION = '4.0.18';
+const DASHBOARD_VERSION = '4.0.19';
 
 // V3.2.59 — Aba Público: sem linhas de grade internas; manter somente
 // a linha inferior do eixo X nos gráficos verticais e a linha esquerda
@@ -3395,6 +3395,85 @@ function abbreviateWeekday326417(value) {
   return map[key] || (key ? key.slice(0,3).toUpperCase() : '-');
 }
 
+// V4.0.19 — Card esportivo compacto (3 blocos) exclusivo para o Catálogo de Partidas mobile (Público e Desempenho).
+function renderCatalogMobileCard4019(m) {
+  const isHome = m.mando === 'Mandante';
+  const isAway = m.mando === 'Visitante';
+  const mandoBadge = isHome
+    ? '<span class="catalog-mando-badge catalog-mando-home">Mandante</span>'
+    : isAway
+      ? '<span class="catalog-mando-badge catalog-mando-away">Visitante</span>'
+      : '<span class="catalog-mando-badge catalog-mando-neutral">Neutro</span>';
+
+  const dateText = formatCatalogDate(m.data);
+  const weekday = abbreviateWeekday326417(m.dia);
+  const timeRaw = normalizeText(m.hora);
+  const metaParts = [dateText];
+  if (weekday && weekday !== '-') metaParts.push(weekday);
+  if (timeRaw && timeRaw !== '-') metaParts.push(timeRaw);
+
+  const hasPub = Number.isFinite(m.pub) && m.pub > 0;
+  const hasVis = Number.isFinite(m.pubVis) && m.pubVis > 0;
+  const hasSul = sulMatchKind3276(m) === 'numeric' && Number.isFinite(m.sul) && m.sul > 0;
+  const sulPct = hasSul ? sulOccupancyPercent326416(m) : null;
+  const visPct = (hasVis && hasPub) ? (m.pubVis / m.pub) * 100 : null;
+
+  const metrics = [
+    { label: 'Público Total', value: fmt(m.pub), tone: hasPub ? 'pub' : 'muted' }
+  ];
+
+  // No Maracanã, o Setor Sul é exclusivo da torcida do Fluminense (mandante ou visitante).
+  if (m.isMaracanaNorm) {
+    if (hasSul) {
+      metrics.push({ label: 'Sul Pagantes', value: fmt(m.sul), tone: 'sul' });
+      metrics.push({ label: 'Ocup. Sul', value: Number.isFinite(sulPct) ? formatSulOccupancyPct326416(m) : '-', tone: Number.isFinite(sulPct) ? 'occ' : 'muted' });
+      if (hasVis) metrics.push({ label: 'Flu Visitante', value: fmt(m.pubVis), tone: 'vis' });
+    } else if (hasVis) {
+      metrics.push({ label: 'Flu Visitante', value: fmt(m.pubVis), tone: 'vis' });
+      metrics.push({ label: '% Tricolor', value: Number.isFinite(visPct) ? `${visPct.toFixed(1).replace('.', ',')}%` : '-', tone: Number.isFinite(visPct) ? 'occ' : 'muted' });
+    } else {
+      metrics.push({ label: 'Sul Pagantes', value: '-', tone: 'muted' });
+    }
+  } else {
+    if (hasVis) {
+      metrics.push({ label: 'Flu Visitante', value: fmt(m.pubVis), tone: 'vis' });
+      metrics.push({ label: '% Tricolor', value: Number.isFinite(visPct) ? `${visPct.toFixed(1).replace('.', ',')}%` : '-', tone: Number.isFinite(visPct) ? 'occ' : 'muted' });
+    } else if (isAway) {
+      metrics.push({ label: 'Flu Visitante', value: '-', tone: 'muted' });
+    }
+    if (hasSul) {
+      metrics.push({ label: 'Sul Pagantes', value: fmt(m.sul), tone: 'sul' });
+    }
+  }
+
+  const metricsHtml = metrics.map(item => `
+    <div class="catalog-card-metric">
+      <span class="catalog-card-metric-label">${escapeHtml(item.label)}</span>
+      <span class="catalog-card-metric-value catalog-card-tone-${item.tone}">${escapeHtml(item.value)}</span>
+    </div>
+  `).join('');
+
+  return `<article class="catalog-mobile-card">
+    <div class="catalog-card-header">
+      <span class="catalog-card-comp" title="${escapeHtml(m.torneio)}">${escapeHtml(m.torneio)}</span>
+      <span class="catalog-card-datetime">${escapeHtml(metaParts.join(' • '))}</span>
+    </div>
+    <div class="catalog-card-body">
+      <div class="catalog-card-main">
+        <div class="catalog-card-context">
+          ${mandoBadge}
+          <span class="catalog-card-stadium" title="${escapeHtml(m.estadio)}">• ${escapeHtml(m.estadio)}</span>
+        </div>
+        <div class="catalog-card-opponent" title="${escapeHtml(m.adv)}"><span class="catalog-card-vs">vs</span> ${escapeHtml(m.adv)}</div>
+      </div>
+      <div class="catalog-card-score">${resultBadge(m)}</div>
+    </div>
+    <div class="catalog-card-footer" data-cols="${metrics.length}">
+      ${metricsHtml}
+    </div>
+  </article>`;
+}
+
 function renderTable() {
   const mobileSort = document.getElementById('catalog-mobile-sort-key');
   const mobileDirection = document.getElementById('catalog-mobile-sort-direction');
@@ -3405,6 +3484,7 @@ function renderTable() {
   }
   const validFiltered = sortedTableData(filteredMatches, mainTableSort);
   const tbody = document.getElementById("table-body");
+  const mobileCards = document.getElementById("catalog-mobile-cards");
   renderCatalogSummary('main', validFiltered.length);
   updateSortIndicators('main', mainTableSort);
   if (!tbody) return;
@@ -3414,6 +3494,7 @@ function renderTable() {
 
   if (pageItems.length === 0) {
     tbody.innerHTML = `<tr><td colspan="11" class="p-8 text-center text-white/40 font-sans">Nenhuma partida encontrada para os filtros selecionados.</td></tr>`;
+    if (mobileCards) mobileCards.innerHTML = `<div class="catalog-mobile-empty">Nenhuma partida encontrada para os filtros selecionados.</div>`;
     document.getElementById("table-pagination").innerHTML = "";
     return;
   }
@@ -3436,6 +3517,10 @@ function renderTable() {
       <td data-label="Sul Pagantes" class="p-3 text-right text-cyan-300 font-semibold">${fmt(m.sul)}</td>
     </tr>`;
   }).join('');
+
+  if (mobileCards) {
+    mobileCards.innerHTML = pageItems.map(renderCatalogMobileCard4019).join('');
+  }
 
   const totalPages = Math.ceil(validFiltered.length / tablePageSize) || 1;
   const pag = document.getElementById("table-pagination");

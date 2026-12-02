@@ -3395,3 +3395,247 @@ fieldset.flu414-chart-type > .flu414-chart-buttons > button {
 }
 
 /* V4.0.18 — Identificação do Top Maiores Públicos e tooltip com dia/horário. */
+
+/* V4.0.19 — Catálogo de Partidas mobile (Público e Desempenho): cards esportivos em 3 blocos.
+   Desktop (>=1024px) e aba Clássicos permanecem inalterados. */
+#content-catalogo .catalog-mobile-cards { display: none; }
+
+@media (max-width: 1023px) {
+  #content-catalogo .catalog-scroll { display: none; }
+  #content-catalogo .catalog-mobile-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 70vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 1px 2px 2px 0;
+    -webkit-overflow-scrolling: touch;
+  }
+  #content-catalogo .catalog-mobile-empty {
+    padding: 28px 14px;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.5);
+    border: 1px dashed rgba(197, 160, 89, 0.25);
+    border-radius: 12px;
+  }
+  #content-catalogo .catalog-mobile-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px;
+    border: 1px solid rgba(197, 160, 89, 0.25);
+    background: rgba(11, 23, 19, 0.84);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  #content-catalogo .catalog-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 11px;
+    line-height: 1.25;
+  }
+  #content-catalogo .catalog-card-comp {
+    font-weight: 700;
+    color: #E4C377;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #content-catalogo .catalog-card-datetime {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10.5px;
+    color: rgba(255, 255, 255, 0.62);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  #content-catalogo .catalog-card-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 12px;
+  }
+  #content-catalogo .catalog-card-main {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  #content-catalogo .catalog-card-context {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  #content-catalogo .catalog-card-context .catalog-mando-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.25;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  #content-catalogo .catalog-card-context .catalog-mando-neutral {
+    background: #92400e;
+    color: #fef3c7;
+    border-color: rgba(245, 158, 11, 0.45);
+  }
+  #content-catalogo .catalog-card-stadium {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.66);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #content-catalogo .catalog-card-opponent {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #ffffff;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #content-catalogo .catalog-card-vs {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.48);
+    margin-right: 2px;
+  }
+  #content-catalogo .catalog-card-score {
+    flex-shrink: 0;
+  }
+  #content-catalogo .catalog-card-score .catalog-score-compact {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 3px 10px !important;
+    gap: 6px !important;
+    border-radius: 10px !important;
+    font-size: 13px !important;
+    line-height: 1 !important;
+  }
+  #content-catalogo .catalog-card-score .catalog-score-result {
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    flex: 0 0 20px !important;
+    font-size: 10px !important;
+  }
+  #content-catalogo .catalog-card-footer {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 8px 12px 9px;
+    background: rgba(0, 0, 0, 0.24);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  #content-catalogo .catalog-card-footer[data-cols="1"] { grid-template-columns: minmax(0, 1fr); }
+  #content-catalogo .catalog-card-footer[data-cols="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #content-catalogo .catalog-card-footer[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #content-catalogo .catalog-card-footer[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #content-catalogo .catalog-card-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  #content-catalogo .catalog-card-footer[data-cols="3"] .catalog-card-metric:last-child {
+    align-items: flex-end;
+    text-align: right;
+  }
+  #content-catalogo .catalog-card-metric-label {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.48);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  #content-catalogo .catalog-card-metric-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  #content-catalogo .catalog-card-tone-pub { color: #34d399; }
+  #content-catalogo .catalog-card-tone-sul { color: #67e8f9; }
+  #content-catalogo .catalog-card-tone-vis { color: #fda4af; }
+  #content-catalogo .catalog-card-tone-occ { color: #fcd34d; }
+  #content-catalogo .catalog-card-tone-muted { color: rgba(255, 255, 255, 0.42); }
+
+  /* Modo claro: contraste institucional nos cards mobile do Catálogo */
+  html[data-theme="light"] #content-catalogo .catalog-mobile-empty {
+    color: #5b7465;
+    border-color: #c5d7ca;
+    background: #f6faf7;
+  }
+  html[data-theme="light"] #content-catalogo .catalog-mobile-card {
+    background: #ffffff;
+    border-color: #d2e0d6;
+    box-shadow: 0 2px 10px rgba(20, 58, 38, 0.06);
+  }
+  html[data-theme="light"] #content-catalogo .catalog-card-header {
+    border-bottom-color: #e6efe8;
+  }
+  html[data-theme="light"] #content-catalogo .catalog-card-comp {
+    color: #14532D;
+  }
+  html[data-theme="light"] #content-catalogo .catalog-card-datetime {
+    color: #587061;
+  }
+  html[data-theme="light"] #content-catalogo .catalog-card-stadium {
+    color: #587061;
+  }
+  html[data-theme="light"] #content-catalogo .catalog-card-opponent {
+    color: #163224;
+  }
+  html[data-theme="light"] #content-catalogo .catalog-card-vs {
+    color: #7c9284;
+  }
+  html[data-theme="light"] #content-catalogo .catalog-card-context .catalog-mando-neutral {
+    background: #b45309;
+    color: #ffffff;
+    border-color: #b45309;
+  }
+  html[data-theme="light"] #content-catalogo .catalog-card-footer {
+    background: #f4f8f5;
+    border-top-color: #e4ede6;
+  }
+  html[data-theme="light"] #content-catalogo .catalog-card-metric-label {
+    color: #637c6d;
+  }
+  html[data-theme="light"] #content-catalogo .catalog-card-tone-pub { color: #146c43; }
+  html[data-theme="light"] #content-catalogo .catalog-card-tone-sul { color: #0e7490; }
+  html[data-theme="light"] #content-catalogo .catalog-card-tone-vis { color: #8A1538; }
+  html[data-theme="light"] #content-catalogo .catalog-card-tone-occ { color: #a16207; }
+  html[data-theme="light"] #content-catalogo .catalog-card-tone-muted { color: #83978a; }
+}
+
+@media (max-width: 360px) {
+  #content-catalogo .catalog-card-header { padding: 7px 10px; font-size: 10px; }
+  #content-catalogo .catalog-card-datetime { font-size: 9.5px; }
+  #content-catalogo .catalog-card-body { padding: 9px 10px; gap: 8px; }
+  #content-catalogo .catalog-card-opponent { font-size: 14px; }
+  #content-catalogo .catalog-card-footer { padding: 7px 10px 8px; gap: 6px; }
+  #content-catalogo .catalog-card-metric-value { font-size: 11.5px; }
+}

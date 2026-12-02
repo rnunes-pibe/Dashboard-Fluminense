@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Fluminense FC | Dashboard Analítico</title>
-  <!-- Dashboard V4.0.18: identificação do gráfico e tooltip com dia/horário -->
+  <!-- Dashboard V4.0.19: cards esportivos compactos no Catálogo de Partidas mobile (Público e Desempenho) -->
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -718,6 +718,7 @@
             </select>
             <button type="button" id="catalog-mobile-sort-direction" data-action="catalog-mobile-sort-direction" aria-label="Inverter ordenação" title="Inverter ordenação">↓</button>
           </div>
+          <div id="catalog-mobile-cards" class="catalog-mobile-cards" aria-live="polite"></div>
           <div class="catalog-scroll">
             <table class="catalog-main-table w-full text-left text-xs text-white/80">
               <thead class="catalog-sticky-head text-[11px] font-bold uppercase tracking-wider text-[#C5A059] border-b border-white/10">
@@ -1174,7 +1175,7 @@
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-center gap-2">
       <p>Grandes são os outros, o Fluminense é enorme</p>
       <span class="hidden sm:inline" aria-hidden="true">•</span>
-      <p>Fluminense FC • Dashboard Analítico • <strong id="dashboard-version" class="font-semibold text-emerald-100/70">v4.0.18</strong></p>
+      <p>Fluminense FC • Dashboard Analítico • <strong id="dashboard-version" class="font-semibold text-emerald-100/70">v4.0.19</strong></p>
     </div>
   </footer>
 

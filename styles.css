@@ -3639,3 +3639,171 @@ fieldset.flu414-chart-type > .flu414-chart-buttons > button {
   #content-catalogo .catalog-card-footer { padding: 7px 10px 8px; gap: 6px; }
   #content-catalogo .catalog-card-metric-value { font-size: 11.5px; }
 }
+
+/* V4.0.20 — Estatísticas por Adversário (Público e Desempenho + Clássicos):
+   Ordenação em todas as colunas (desktop e mobile) + layout mobile compacto
+   exibindo até Derrotas sem rolagem horizontal e primeira coluna fixa. */
+.adv-stats-table .adv-col-short { display: none; }
+.adv-stats-table .adv-col-full { display: inline; }
+.adv-stats-table .table-sort-button {
+  cursor: pointer;
+}
+.adv-stats-table .table-sort-button:focus-visible {
+  outline: 2px solid #C5A059;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Contraste aprimorado no modo claro para as métricas da tabela Estatísticas por Adversário */
+html[data-theme="light"] .adv-stats-table thead .table-sort-neutral {
+  opacity: 0.48;
+}
+html[data-theme="light"] .adv-stats-table thead .table-sort-active {
+  color: #ffffff !important;
+}
+html[data-theme="light"] .adv-stats-table tbody td:nth-child(3) { color: #147a52 !important; }
+html[data-theme="light"] .adv-stats-table tbody td:nth-child(4) { color: #b45309 !important; }
+html[data-theme="light"] .adv-stats-table tbody td:nth-child(5) { color: #be123c !important; }
+html[data-theme="light"] .adv-stats-table tbody td:nth-child(6) { color: #0e7490 !important; }
+html[data-theme="light"] .adv-stats-table tbody td:nth-child(7) { color: #6d28d9 !important; }
+html[data-theme="light"] .adv-stats-table tbody td:nth-child(8).text-emerald-400 { color: #147a52 !important; }
+html[data-theme="light"] .adv-stats-table tbody td:nth-child(8).text-rose-400 { color: #be123c !important; }
+html[data-theme="light"] .adv-stats-table tbody td:nth-child(9) { color: #9a6b16 !important; }
+
+@media (max-width: 767px) {
+  .adv-stats-table .adv-col-full { display: none; }
+  .adv-stats-table .adv-col-short { display: inline; }
+
+  #content-estatisticas .adv-stats-table,
+  #content-classicos-estatisticas .adv-stats-table {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  #content-estatisticas .adv-stats-table th,
+  #content-estatisticas .adv-stats-table td,
+  #content-classicos-estatisticas .adv-stats-table th,
+  #content-classicos-estatisticas .adv-stats-table td {
+    padding: 9px 4px !important;
+    font-size: 11px;
+    letter-spacing: 0 !important;
+    white-space: nowrap;
+  }
+
+  #content-estatisticas .adv-stats-table .table-sort-button,
+  #content-classicos-estatisticas .adv-stats-table .table-sort-button {
+    gap: 2px;
+    font-size: 10.5px;
+  }
+
+  #content-estatisticas .adv-stats-table .sort-indicator,
+  #content-classicos-estatisticas .adv-stats-table .sort-indicator {
+    font-size: 9px;
+  }
+
+  /* Coluna 1 (Adversário): largura controlada + fixa ao deslizar para GP/GC/SG/Aprov. */
+  #content-estatisticas .adv-stats-table th:first-child,
+  #content-estatisticas .adv-stats-table td:first-child,
+  #content-classicos-estatisticas .adv-stats-table th:first-child,
+  #content-classicos-estatisticas .adv-stats-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    width: 122px;
+    min-width: 122px;
+    max-width: 122px;
+    padding-left: 8px !important;
+    padding-right: 6px !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: #0e1a15;
+    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.08);
+  }
+
+  #content-estatisticas .adv-stats-table thead th:first-child,
+  #content-classicos-estatisticas .adv-stats-table thead th:first-child {
+    z-index: 3;
+    background: #16231f;
+  }
+
+  #content-estatisticas .adv-stats-table tbody tr:hover td:first-child,
+  #content-classicos-estatisticas .adv-stats-table tbody tr:hover td:first-child {
+    background: #15251e;
+  }
+
+  html[data-theme="light"] #content-estatisticas .adv-stats-table tbody td:first-child,
+  html[data-theme="light"] #content-classicos-estatisticas .adv-stats-table tbody td:first-child {
+    background: #ffffff;
+    box-shadow: 1px 0 0 #d9e4db;
+  }
+
+  html[data-theme="light"] #content-estatisticas .adv-stats-table tbody tr:hover td:first-child,
+  html[data-theme="light"] #content-classicos-estatisticas .adv-stats-table tbody tr:hover td:first-child {
+    background: #f1f7f2;
+  }
+
+  html[data-theme="light"] #content-estatisticas .adv-stats-table thead th:first-child,
+  html[data-theme="light"] #content-classicos-estatisticas .adv-stats-table thead th:first-child {
+    background: #104C37 !important;
+    box-shadow: 1px 0 0 rgba(197, 160, 89, 0.25);
+  }
+
+  /* Colunas 2 a 5 (J, V, E, D): 122 + (4 x 44) = 298px -> cabem até Derrotas sem rolar */
+  #content-estatisticas .adv-stats-table th:nth-child(n+2):nth-child(-n+5),
+  #content-estatisticas .adv-stats-table td:nth-child(n+2):nth-child(-n+5),
+  #content-classicos-estatisticas .adv-stats-table th:nth-child(n+2):nth-child(-n+5),
+  #content-classicos-estatisticas .adv-stats-table td:nth-child(n+2):nth-child(-n+5) {
+    width: 44px;
+    min-width: 44px;
+    text-align: center;
+  }
+
+  /* Colunas 6 a 8 (GP, GC, SG) e 9 (Aprov.) acessíveis ao deslizar */
+  #content-estatisticas .adv-stats-table th:nth-child(n+6):nth-child(-n+8),
+  #content-estatisticas .adv-stats-table td:nth-child(n+6):nth-child(-n+8),
+  #content-classicos-estatisticas .adv-stats-table th:nth-child(n+6):nth-child(-n+8),
+  #content-classicos-estatisticas .adv-stats-table td:nth-child(n+6):nth-child(-n+8) {
+    min-width: 48px;
+    text-align: center;
+  }
+
+  #content-estatisticas .adv-stats-table th:nth-child(9),
+  #content-estatisticas .adv-stats-table td:nth-child(9),
+  #content-classicos-estatisticas .adv-stats-table th:nth-child(9),
+  #content-classicos-estatisticas .adv-stats-table td:nth-child(9) {
+    min-width: 68px;
+    padding-right: 10px !important;
+    text-align: right;
+  }
+
+  /* Linha vazia (colspan="9") não deve ficar travada em 122px */
+  #content-estatisticas .adv-stats-table tbody td[colspan],
+  #content-classicos-estatisticas .adv-stats-table tbody td[colspan] {
+    position: static;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    white-space: normal;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 359px) {
+  #content-estatisticas .adv-stats-table th:first-child,
+  #content-estatisticas .adv-stats-table td:first-child,
+  #content-classicos-estatisticas .adv-stats-table th:first-child,
+  #content-classicos-estatisticas .adv-stats-table td:first-child {
+    width: 106px;
+    min-width: 106px;
+    max-width: 106px;
+  }
+  #content-estatisticas .adv-stats-table th:nth-child(n+2):nth-child(-n+5),
+  #content-estatisticas .adv-stats-table td:nth-child(n+2):nth-child(-n+5),
+  #content-classicos-estatisticas .adv-stats-table th:nth-child(n+2):nth-child(-n+5),
+  #content-classicos-estatisticas .adv-stats-table td:nth-child(n+2):nth-child(-n+5) {
+    width: 40px;
+    min-width: 40px;
+  }
+}

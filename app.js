@@ -1,4 +1,4 @@
-const DASHBOARD_VERSION = '4.0.19';
+const DASHBOARD_VERSION = '4.0.20';
 
 // V3.2.59 — Aba Público: sem linhas de grade internas; manter somente
 // a linha inferior do eixo X nos gráficos verticais e a linha esquerda
@@ -3534,16 +3534,72 @@ function renderTable() {
   `;
 }
 
+// V4.0.20 — Ordenação independente por coluna nas tabelas "Estatísticas por Adversário" (Público e Clássicos).
+const advTableSortState = {
+  'estadio-adv': { key: 'jog', direction: 'desc' },
+  'classicos-adv': { key: 'jog', direction: 'desc' }
+};
+const advTableDataCache = {
+  'estadio-adv': {},
+  'classicos-adv': {}
+};
+
+function advScopeFromTbodyId(tbodyId) {
+  return tbodyId === 'classicos-adv-table-body' ? 'classicos-adv' : 'estadio-adv';
+}
+
+function getAdvMetricValue(adv, stats, key) {
+  if (key === 'adv') return normalizeComparable(adv);
+  if (key === 'jog') return stats.jog;
+  if (key === 'v') return stats.v;
+  if (key === 'e') return stats.e;
+  if (key === 'd') return stats.d;
+  if (key === 'gp') return stats.gp;
+  if (key === 'gc') return stats.gc;
+  if (key === 'sg') return stats.gp - stats.gc;
+  if (key === 'ap') return stats.jog > 0 ? ((stats.v * 3) + stats.e) / (stats.jog * 3) : 0;
+  return stats.jog;
+}
+
+function sortAdvTable(scope, key) {
+  const state = advTableSortState[scope];
+  if (!state) return;
+  if (state.key === key) {
+    state.direction = state.direction === 'asc' ? 'desc' : 'asc';
+  } else {
+    state.key = key;
+    state.direction = key === 'adv' ? 'asc' : 'desc';
+  }
+  const tbodyId = scope === 'classicos-adv' ? 'classicos-adv-table-body' : 'estadio-adv-table-body';
+  renderAdvTable(tbodyId, advTableDataCache[scope] || {});
+}
+
 function renderAdvTable(tbodyId, advStats) {
   const tbody = document.getElementById(tbodyId);
   if (!tbody) return;
 
-  const sortedAdversarios = Object.keys(advStats).sort((a, b) => {
-    const sA = advStats[a], sB = advStats[b];
+  const scope = advScopeFromTbodyId(tbodyId);
+  advTableDataCache[scope] = advStats || {};
+  const sortState = advTableSortState[scope] || { key: 'jog', direction: 'desc' };
+  updateSortIndicators(scope, sortState);
+
+  const sortedAdversarios = Object.keys(advTableDataCache[scope]).sort((a, b) => {
+    const sA = advTableDataCache[scope][a], sB = advTableDataCache[scope][b];
+    const vA = getAdvMetricValue(a, sA, sortState.key);
+    const vB = getAdvMetricValue(b, sB, sortState.key);
+    let diff = 0;
+    if (typeof vA === 'number' && typeof vB === 'number') {
+      diff = vA - vB;
+    } else {
+      diff = String(vA).localeCompare(String(vB), 'pt-BR', { sensitivity: 'base' });
+    }
+    if (diff !== 0) return sortState.direction === 'asc' ? diff : -diff;
+
     if (sB.jog !== sA.jog) return sB.jog - sA.jog;
-    const apA = ((sA.v * 3) + sA.e) / (sA.jog * 3);
-    const apB = ((sB.v * 3) + sB.e) / (sB.jog * 3);
-    return apB - apA;
+    const apA = sA.jog > 0 ? ((sA.v * 3) + sA.e) / (sA.jog * 3) : 0;
+    const apB = sB.jog > 0 ? ((sB.v * 3) + sB.e) / (sB.jog * 3) : 0;
+    if (apB !== apA) return apB - apA;
+    return a.localeCompare(b, 'pt-BR', { sensitivity: 'base' });
   });
 
   if (sortedAdversarios.length === 0) {
@@ -3552,14 +3608,14 @@ function renderAdvTable(tbodyId, advStats) {
   }
 
   tbody.innerHTML = sortedAdversarios.map(adv => {
-    const s = advStats[adv];
+    const s = advTableDataCache[scope][adv];
     const sg = s.gp - s.gc;
     const pts = (s.v * 3) + s.e;
-    const ap = ((pts / (s.jog * 3)) * 100).toFixed(1) + '%';
+    const ap = s.jog > 0 ? ((pts / (s.jog * 3)) * 100).toFixed(1) + '%' : '0.0%';
     const sgColor = sg > 0 ? 'text-emerald-400' : sg < 0 ? 'text-rose-400' : 'text-white/70';
 
     return `<tr class="hover:bg-white/[0.04] transition border-b border-white/5">
-      <td class="p-3 font-sans font-bold text-white">${escapeHtml(adv)}</td>
+      <td class="p-3 font-sans font-bold text-white" title="${escapeHtml(adv)}">${escapeHtml(adv)}</td>
       <td class="p-3 text-center text-white/90 font-bold">${s.jog}</td>
       <td class="p-3 text-center text-emerald-400 font-bold">${s.v}</td>
       <td class="p-3 text-center text-amber-300">${s.e}</td>
@@ -4777,6 +4833,7 @@ function handleDelegatedClick(event) {
     'export-classicos-csv': () => exportClassicosFilteredCsv(),
     'navigate-page': () => navigatePage(Number(target.dataset.direction)),
     'sort-catalog': () => sortCatalog(target.dataset.sortScope, target.dataset.sortKey),
+    'sort-adv-table': () => sortAdvTable(target.dataset.sortScope, target.dataset.sortKey),
     'catalog-mobile-sort-direction': () => { mainTableSort.direction = mainTableSort.direction === 'asc' ? 'desc' : 'asc'; tableCurrentPage = 1; renderTable(); },
     'switch-tab': () => switchTab(target.dataset.tab),
     'toggle-rivals-menu': () => toggleRivalsMenu(),

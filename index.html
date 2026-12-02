@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Fluminense FC | Dashboard Analítico</title>
-  <!-- Dashboard V4.0.19: cards esportivos compactos no Catálogo de Partidas mobile (Público e Desempenho) -->
+  <!-- Dashboard V4.0.20: Estatísticas por Adversário mobile compacto (J/V/E/D) e ordenação de colunas -->
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -746,18 +746,18 @@
         <!-- CONTEÚDO: ESTATÍSTICAS POR ADVERSÁRIO -->
         <div id="content-estatisticas" class="hidden space-y-4">
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-white/80">
+            <table class="adv-stats-table w-full text-left text-xs text-white/80">
               <thead class="text-[11px] font-bold uppercase tracking-wider bg-white/5 text-[#C5A059] border-b border-white/10">
                 <tr>
-                  <th class="p-3">Adversário</th>
-                  <th class="p-3 text-center">Jogos</th>
-                  <th class="p-3 text-center text-emerald-400">Vitórias</th>
-                  <th class="p-3 text-center text-amber-300">Empates</th>
-                  <th class="p-3 text-center text-rose-400">Derrotas</th>
-                  <th class="p-3 text-center">GP</th>
-                  <th class="p-3 text-center">GC</th>
-                  <th class="p-3 text-center">SG</th>
-                  <th class="p-3 text-right">Aproveitamento</th>
+                  <th class="p-3"><button type="button" data-action="sort-adv-table" data-sort-scope="estadio-adv" data-sort-key="adv" aria-label="Ordenar por Adversário" class="table-sort-button"><span>Adversário</span> <span class="sort-indicator"></span></button></th>
+                  <th class="p-3 text-center"><button type="button" data-action="sort-adv-table" data-sort-scope="estadio-adv" data-sort-key="jog" aria-label="Ordenar por Jogos" title="Jogos" class="table-sort-button justify-center"><span class="adv-col-full">Jogos</span><span class="adv-col-short" aria-hidden="true">J</span> <span class="sort-indicator"></span></button></th>
+                  <th class="p-3 text-center text-emerald-400"><button type="button" data-action="sort-adv-table" data-sort-scope="estadio-adv" data-sort-key="v" aria-label="Ordenar por Vitórias" title="Vitórias" class="table-sort-button justify-center"><span class="adv-col-full">Vitórias</span><span class="adv-col-short" aria-hidden="true">V</span> <span class="sort-indicator"></span></button></th>
+                  <th class="p-3 text-center text-amber-300"><button type="button" data-action="sort-adv-table" data-sort-scope="estadio-adv" data-sort-key="e" aria-label="Ordenar por Empates" title="Empates" class="table-sort-button justify-center"><span class="adv-col-full">Empates</span><span class="adv-col-short" aria-hidden="true">E</span> <span class="sort-indicator"></span></button></th>
+                  <th class="p-3 text-center text-rose-400"><button type="button" data-action="sort-adv-table" data-sort-scope="estadio-adv" data-sort-key="d" aria-label="Ordenar por Derrotas" title="Derrotas" class="table-sort-button justify-center"><span class="adv-col-full">Derrotas</span><span class="adv-col-short" aria-hidden="true">D</span> <span class="sort-indicator"></span></button></th>
+                  <th class="p-3 text-center"><button type="button" data-action="sort-adv-table" data-sort-scope="estadio-adv" data-sort-key="gp" aria-label="Ordenar por Gols Pró" title="Gols Pró" class="table-sort-button justify-center"><span>GP</span> <span class="sort-indicator"></span></button></th>
+                  <th class="p-3 text-center"><button type="button" data-action="sort-adv-table" data-sort-scope="estadio-adv" data-sort-key="gc" aria-label="Ordenar por Gols Contra" title="Gols Contra" class="table-sort-button justify-center"><span>GC</span> <span class="sort-indicator"></span></button></th>
+                  <th class="p-3 text-center"><button type="button" data-action="sort-adv-table" data-sort-scope="estadio-adv" data-sort-key="sg" aria-label="Ordenar por Saldo de Gols" title="Saldo de Gols" class="table-sort-button justify-center"><span>SG</span> <span class="sort-indicator"></span></button></th>
+                  <th class="p-3 text-right"><button type="button" data-action="sort-adv-table" data-sort-scope="estadio-adv" data-sort-key="ap" aria-label="Ordenar por Aproveitamento" title="Aproveitamento" class="table-sort-button justify-end"><span class="adv-col-full">Aproveitamento</span><span class="adv-col-short" aria-hidden="true">Aprov.</span> <span class="sort-indicator"></span></button></th>
                 </tr>
               </thead>
               <tbody id="estadio-adv-table-body" class="divide-y divide-white/5 font-mono text-[12px]"></tbody>
@@ -1088,18 +1088,18 @@
         <!-- CONTEÚDO 2: ESTATÍSTICAS POR ADVERSÁRIO (CLÁSSICOS) -->
         <div id="content-classicos-estatisticas" class="hidden space-y-4">
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-white/80">
+            <table class="adv-stats-table w-full text-left text-xs text-white/80">
               <thead class="text-[11px] font-bold uppercase tracking-wider bg-white/5 text-[#C5A059] border-b border-white/10">
                 <tr>
-                  <th class="p-3">Adversário</th>
-                  <th class="p-3 text-center">Jogos</th>
-                  <th class="p-3 text-center text-emerald-400">Vitórias</th>
-                  <th class="p-3 text-center text-amber-300">Empates</th>
-                  <th class="p-3 text-center text-rose-400">Derrotas</th>
-                  <th class="p-3 text-center">GP</th>
-                  <th class="p-3 text-center">GC</th>
-                  <th class="p-3 text-center">SG</th>
-                  <th class="p-3 text-right">Aproveitamento</th>
+                  <th class="p-3"><button type="button" data-action="sort-adv-table" data-sort-scope="classicos-adv" data-sort-key="adv" aria-label="Ordenar por Adversário" class="table-sort-button"><span>Adversário</span> <span class="sort-indicator"></span></button></th>
+                  <th class="p-3 text-center"><button type="button" data-action="sort-adv-table" data-sort-scope="classicos-adv" data-sort-key="jog" aria-label="Ordenar por Jogos" title="Jogos" class="table-sort-button justify-center"><span class="adv-col-full">Jogos</span><span class="adv-col-short" aria-hidden="true">J</span> <span class="sort-indicator"></span></button></th>
+                  <th class="p-3 text-center text-emerald-400"><button type="button" data-action="sort-adv-table" data-sort-scope="classicos-adv" data-sort-key="v" aria-label="Ordenar por Vitórias" title="Vitórias" class="table-sort-button justify-center"><span class="adv-col-full">Vitórias</span><span class="adv-col-short" aria-hidden="true">V</span> <span class="sort-indicator"></span></button></th>
+                  <th class="p-3 text-center text-amber-300"><button type="button" data-action="sort-adv-table" data-sort-scope="classicos-adv" data-sort-key="e" aria-label="Ordenar por Empates" title="Empates" class="table-sort-button justify-center"><span class="adv-col-full">Empates</span><span class="adv-col-short" aria-hidden="true">E</span> <span class="sort-indicator"></span></button></th>
+                  <th class="p-3 text-center text-rose-400"><button type="button" data-action="sort-adv-table" data-sort-scope="classicos-adv" data-sort-key="d" aria-label="Ordenar por Derrotas" title="Derrotas" class="table-sort-button justify-center"><span class="adv-col-full">Derrotas</span><span class="adv-col-short" aria-hidden="true">D</span> <span class="sort-indicator"></span></button></th>
+                  <th class="p-3 text-center"><button type="button" data-action="sort-adv-table" data-sort-scope="classicos-adv" data-sort-key="gp" aria-label="Ordenar por Gols Pró" title="Gols Pró" class="table-sort-button justify-center"><span>GP</span> <span class="sort-indicator"></span></button></th>
+                  <th class="p-3 text-center"><button type="button" data-action="sort-adv-table" data-sort-scope="classicos-adv" data-sort-key="gc" aria-label="Ordenar por Gols Contra" title="Gols Contra" class="table-sort-button justify-center"><span>GC</span> <span class="sort-indicator"></span></button></th>
+                  <th class="p-3 text-center"><button type="button" data-action="sort-adv-table" data-sort-scope="classicos-adv" data-sort-key="sg" aria-label="Ordenar por Saldo de Gols" title="Saldo de Gols" class="table-sort-button justify-center"><span>SG</span> <span class="sort-indicator"></span></button></th>
+                  <th class="p-3 text-right"><button type="button" data-action="sort-adv-table" data-sort-scope="classicos-adv" data-sort-key="ap" aria-label="Ordenar por Aproveitamento" title="Aproveitamento" class="table-sort-button justify-end"><span class="adv-col-full">Aproveitamento</span><span class="adv-col-short" aria-hidden="true">Aprov.</span> <span class="sort-indicator"></span></button></th>
                 </tr>
               </thead>
               <tbody id="classicos-adv-table-body" class="divide-y divide-white/5 font-mono text-[12px]"></tbody>
@@ -1175,7 +1175,7 @@
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-center gap-2">
       <p>Grandes são os outros, o Fluminense é enorme</p>
       <span class="hidden sm:inline" aria-hidden="true">•</span>
-      <p>Fluminense FC • Dashboard Analítico • <strong id="dashboard-version" class="font-semibold text-emerald-100/70">v4.0.19</strong></p>
+      <p>Fluminense FC • Dashboard Analítico • <strong id="dashboard-version" class="font-semibold text-emerald-100/70">v4.0.20</strong></p>
     </div>
   </footer>
 

@@ -4,12 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Fluminense FC | Dashboard Analítico</title>
-  <!-- Dashboard V4.0.20: Estatísticas por Adversário mobile compacto (J/V/E/D) e ordenação de colunas -->
+  <meta name="description" content="Painel analítico do Fluminense FC: público pagante, ocupação do Setor Sul do Maracanã, desempenho por temporada e histórico completo de clássicos.">
+  <meta name="theme-color" content="#0E4735">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%238A1538'/><stop offset='50%' stop-color='%230E4735'/><stop offset='100%' stop-color='%23C5A059'/></linearGradient></defs><rect x='2' y='2' width='60' height='60' rx='15' fill='%230B1512' stroke='url(%23g)' stroke-width='4'/><path d='M10 14 H54' stroke='%238A1538' stroke-width='3' stroke-linecap='round'/><path d='M10 50 H54' stroke='%230E4735' stroke-width='3' stroke-linecap='round'/><text x='32' y='39' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='21' letter-spacing='-1' fill='%23C5A059'>FFC</text></svg>">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Fluminense FC | Dashboard Analítico">
+  <meta property="og:title" content="Fluminense FC | Dashboard Analítico">
+  <meta property="og:description" content="Público, ocupação do Setor Sul, desempenho por temporada e histórico completo dos clássicos do Fluminense FC.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Fluminense FC | Dashboard Analítico">
+  <meta name="twitter:description" content="Público, ocupação do Setor Sul, desempenho por temporada e histórico completo dos clássicos do Fluminense FC.">
+  <!-- Dashboard V4.0.23: pílulas de filtros rápidos, paginação em Clássicos e Rivais, botão voltar ao topo, favicon tricolor SVG e meta Open Graph -->
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-  <script src="https://unpkg.com/lucide@1.60.0/dist/umd/lucide.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://unpkg.com/lucide@1.60.0/dist/umd/lucide.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
   <script>
     try {
@@ -18,7 +29,7 @@
       }
     } catch (_) {}
   </script>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=4.0.23">
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-[#8A1538] selection:text-white">
 
@@ -261,6 +272,19 @@
             </button>
           </div>
 
+          <div class="relative" id="quick-filter-sem-amistosos">
+            <div class="sem-rivais-label-row mb-1.5">
+              <label class="text-xs font-semibold text-emerald-200/80 flex items-center gap-1.5"><i data-lucide="shield-x" class="w-3.5 h-3.5 text-[#C5A059]"></i> Sem Amistosos</label>
+              <span class="sem-rivais-info-wrap">
+                <button type="button" class="sem-rivais-info" aria-label="Informações sobre o filtro Sem Amistosos" aria-describedby="tooltip-sem-amistosos">i</button>
+                <span role="tooltip" id="tooltip-sem-amistosos" class="sem-rivais-tooltip">Exclui jogos amistosos dos dados exibidos nesta aba.</span>
+              </span>
+            </div>
+            <button type="button" data-action="toggle-sem-amistosos" id="btn-sem-amistosos" aria-pressed="false" class="w-full text-left text-xs rounded-xl px-3 py-2.5 bg-[#12201A] border border-[#C5A059]/30 flex items-center justify-between hover:border-[#C5A059]/60 transition">
+              <span id="label-sem-amistosos" class="truncate pr-1 text-white/90">Desativado</span><i data-lucide="toggle-left" id="icon-sem-amistosos" class="w-4 h-4 text-[#C5A059] shrink-0"></i>
+            </button>
+          </div>
+
           <div class="relative" id="dropdown-container-dia">
             <label class="block text-xs font-semibold text-emerald-200/80 mb-1.5 flex items-center gap-1.5"><i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[#C5A059]"></i> Dia Semana</label>
             <button type="button" data-action="toggle-dropdown" data-filter="dia" class="w-full text-left text-xs rounded-xl px-3 py-2.5 bg-[#12201A] border border-[#C5A059]/30 flex items-center justify-between hover:border-[#C5A059]/60 transition"><span class="truncate pr-1 text-white/90" id="label-dia">Todos</span><i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#C5A059] shrink-0"></i></button>
@@ -350,7 +374,7 @@
             <span id="kpi-taxa-sul" class="text-2xl font-black text-amber-300">0%</span>
             <i data-lucide="pie-chart" class="w-4 h-4 text-amber-400"></i>
           </div>
-          <span class="text-[10px] text-white/40 mt-1">Capacidade ~20.000</span>
+          <span class="text-[10px] text-white/40 mt-1">Capacidade ≈ 21.520</span>
         </div>
       </section>
 
@@ -487,7 +511,7 @@
               <button type="button" class="is-active" data-action="temporada-chart-view" data-view="line" aria-pressed="true"><i data-lucide="chart-line" aria-hidden="true"></i><span class="sr-only">Linha</span></button>
               <button type="button" data-action="temporada-chart-view" data-view="bar" aria-pressed="false"><i data-lucide="chart-column" aria-hidden="true"></i><span class="sr-only">Coluna</span></button>
             </div></fieldset>
-            <fieldset class="audience-exclusions-3275" aria-label="Excluir jogos"><legend>Excluir jogos</legend><label><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="season" data-exclude="classicos"/> Clássicos</label><label><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="season" data-exclude="estadual"/><span class="audience-exclude-long3276">Estadual / Amistosos</span><span class="audience-exclude-short3276">Estadual/Amistosos</span></label></fieldset>
+            <fieldset class="audience-exclusions-3275 exclusions-triple-4022" aria-label="Excluir jogos"><legend>Excluir jogos</legend><label class="exclusions-item-classicos"><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="season" data-exclude="classicos"/> Clássicos</label><label class="exclusions-item-estadual"><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="season" data-exclude="estadual"/> Estadual</label><label class="exclusions-item-amistosos"><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="season" data-exclude="amistosos"/> Amistosos</label></fieldset>
           </div>
           <div class="audience-season-chart-wrap relative w-full">
             <canvas id="chartTemporada"></canvas>
@@ -558,7 +582,7 @@
           </div>
           <div class="audience-chart-control-row-3275 audience-dual-controls-3277">
             <fieldset class="season-view-switch chart-view-toggle-3266 flu414-chart-type" aria-label="Tipo de gráfico"><legend>Tipo de gráfico</legend><div class="flu414-chart-buttons" role="group" aria-label="Visualização de distribuição do público"><button type="button" class="is-active" data-action="distribution-chart-view-3275" data-view="line" aria-pressed="true"><i data-lucide="chart-line" aria-hidden="true"></i><span class="sr-only">Linha</span></button><button type="button" data-action="distribution-chart-view-3275" data-view="bar" aria-pressed="false"><i data-lucide="chart-column" aria-hidden="true"></i><span class="sr-only">Coluna</span></button></div></fieldset>
-            <fieldset class="audience-exclusions-3275" aria-label="Excluir jogos"><legend>Excluir jogos</legend><label><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="distribution" data-exclude="classicos"/> Clássicos</label><label><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="distribution" data-exclude="estadual"/><span class="audience-exclude-long3276">Estadual / Amistosos</span><span class="audience-exclude-short3276">Estadual/Amistosos</span></label></fieldset>
+            <fieldset class="audience-exclusions-3275 exclusions-triple-4022" aria-label="Excluir jogos"><legend>Excluir jogos</legend><label class="exclusions-item-classicos"><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="distribution" data-exclude="classicos"/> Clássicos</label><label class="exclusions-item-estadual"><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="distribution" data-exclude="estadual"/> Estadual</label><label class="exclusions-item-amistosos"><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="distribution" data-exclude="amistosos"/> Amistosos</label></fieldset>
           </div>
           <div class="relative w-full distribuicao-mandante-chart-wrap">
             <canvas id="chartDistribuicaoMandante"></canvas>
@@ -581,7 +605,7 @@
               <button type="button" class="is-active" data-action="dia-semana-chart-view" data-view="line" aria-pressed="true"><i data-lucide="chart-line" aria-hidden="true"></i><span class="sr-only">Linha</span></button>
               <button type="button" data-action="dia-semana-chart-view" data-view="bar" aria-pressed="false"><i data-lucide="chart-column" aria-hidden="true"></i><span class="sr-only">Coluna</span></button>
             </div></fieldset>
-            <fieldset class="audience-exclusions-3275" aria-label="Excluir jogos"><legend>Excluir jogos</legend><label><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="weekday" data-exclude="classicos"/> Clássicos</label><label><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="weekday" data-exclude="estadual"/><span class="audience-exclude-long3276">Estadual / Amistosos</span><span class="audience-exclude-short3276">Estadual/Amistosos</span></label></fieldset>
+            <fieldset class="audience-exclusions-3275 exclusions-triple-4022" aria-label="Excluir jogos"><legend>Excluir jogos</legend><label class="exclusions-item-classicos"><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="weekday" data-exclude="classicos"/> Clássicos</label><label class="exclusions-item-estadual"><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="weekday" data-exclude="estadual"/> Estadual</label><label class="exclusions-item-amistosos"><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="weekday" data-exclude="amistosos"/> Amistosos</label></fieldset>
           </div>
           <div class="relative flex-1 min-h-[310px]">
             <canvas id="chartDiaSemana"></canvas>
@@ -598,7 +622,7 @@
               <p class="text-xs text-white/50">Avaliação influência horário x público presente</p>
             </div>
             <fieldset class="season-view-switch chart-view-toggle-3266 flu414-chart-type" aria-label="Tipo de gráfico"><legend>Tipo de gráfico</legend><div class="flu414-chart-buttons" role="group" aria-label="Visualização de faixa de horário"><button type="button" class="is-active" data-action="horario-chart-view-3275" data-view="line" aria-pressed="true"><i data-lucide="chart-line" aria-hidden="true"></i><span class="sr-only">Linha</span></button><button type="button" data-action="horario-chart-view-3275" data-view="bar" aria-pressed="false"><i data-lucide="chart-column" aria-hidden="true"></i><span class="sr-only">Coluna</span></button></div></fieldset>
-            <fieldset class="audience-exclusions-3275" aria-label="Excluir jogos"><legend>Excluir jogos</legend><label><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="hour" data-exclude="classicos"/> Clássicos</label><label><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="hour" data-exclude="estadual"/><span class="audience-exclude-long3276">Estadual / Amistosos</span><span class="audience-exclude-short3276">Estadual/Amistosos</span></label></fieldset>
+            <fieldset class="audience-exclusions-3275 exclusions-triple-4022" aria-label="Excluir jogos"><legend>Excluir jogos</legend><label class="exclusions-item-classicos"><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="hour" data-exclude="classicos"/> Clássicos</label><label class="exclusions-item-estadual"><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="hour" data-exclude="estadual"/> Estadual</label><label class="exclusions-item-amistosos"><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="hour" data-exclude="amistosos"/> Amistosos</label></fieldset>
           </div>
           <div class="relative flex-1 min-h-[310px]">
             <canvas id="chartHorario"></canvas>
@@ -616,7 +640,7 @@
             </h3>
             <p class="text-xs text-white/50">Histórico de vitórias, empates e derrotas ao longo dos anos</p>
           </div>
-          <div class="audience-chart-control-row-3275 audience-performance-control-3275"><fieldset class="audience-exclusions-3275" aria-label="Excluir jogos"><legend>Excluir jogos</legend><label><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="performance" data-exclude="classicos"/> Clássicos</label><label><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="performance" data-exclude="estadual"/> Estadual / Amistosos</label></fieldset></div>
+          <div class="audience-chart-control-row-3275 audience-performance-control-3275"><fieldset class="audience-exclusions-3275 exclusions-triple-4022 exclusions-fullrow-4022" aria-label="Excluir jogos"><legend>Excluir jogos</legend><label class="exclusions-item-classicos"><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="performance" data-exclude="classicos"/> Clássicos</label><label class="exclusions-item-estadual"><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="performance" data-exclude="estadual"/> Estadual</label><label class="exclusions-item-amistosos"><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="performance" data-exclude="amistosos"/> Amistosos</label></fieldset></div>
         </div>
         <div class="relative w-full h-[300px]">
           <canvas id="chartDesempenhoTemporada"></canvas>
@@ -631,7 +655,7 @@
             <button type="button" class="is-active" data-action="top-mandante-view-3264" data-view="line" aria-pressed="true"><i data-lucide="chart-line" aria-hidden="true"></i><span class="sr-only">Linha</span></button>
             <button type="button" data-action="top-mandante-view-3264" data-view="bar" aria-pressed="false"><i data-lucide="chart-column" aria-hidden="true"></i><span class="sr-only">Coluna</span></button>
           </div></fieldset>
-          <fieldset class="audience-exclusions-3275" aria-label="Excluir jogos"><legend>Excluir jogos</legend><label><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="top" data-exclude="classicos" checked/> Clássicos</label><label><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="top" data-exclude="estadual"/><span class="audience-exclude-long3276">Estadual / Amistosos</span><span class="audience-exclude-short3276">Estadual/Amistosos</span></label></fieldset>
+          <fieldset class="audience-exclusions-3275 exclusions-triple-4022" aria-label="Excluir jogos"><legend>Excluir jogos</legend><label class="exclusions-item-classicos"><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="top" data-exclude="classicos" checked/> Clássicos</label><label class="exclusions-item-estadual"><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="top" data-exclude="estadual"/> Estadual</label><label class="exclusions-item-amistosos"><input type="checkbox" data-change-action="audience-card-exclude-3275" data-card="top" data-exclude="amistosos"/> Amistosos</label></fieldset>
         </div>
         <div class="audience-top-chart-wrap relative w-full"><canvas id="chartTopMandanteSemClassicos"></canvas></div>
       </section>
@@ -650,7 +674,7 @@
               <button type="button" class="is-active" data-action="public-sul-view-3272" data-view="ranking" aria-pressed="true"><i data-lucide="trophy" aria-hidden="true"></i><span>Maiores públicos</span></button>
               <button type="button" data-action="public-sul-view-3272" data-view="evolucao" aria-pressed="false"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i><span>Evolução</span></button>
             </div>
-            <fieldset class="sul3272-exclusions"><legend>Excluir jogos</legend><label><input type="checkbox" data-change-action="public-sul-exclude-3272" data-exclude="classicos"> Clássicos</label><label><input type="checkbox" data-change-action="public-sul-exclude-3272" data-exclude="estadual"> Estadual / Amistosos</label></fieldset>
+            <fieldset class="sul3272-exclusions exclusions-triple-4022 exclusions-fullrow-4022"><legend>Excluir jogos</legend><label class="exclusions-item-classicos"><input type="checkbox" data-change-action="public-sul-exclude-3272" data-exclude="classicos"> Clássicos</label><label class="exclusions-item-estadual"><input type="checkbox" data-change-action="public-sul-exclude-3272" data-exclude="estadual"> Estadual</label><label class="exclusions-item-amistosos"><input type="checkbox" data-change-action="public-sul-exclude-3272" data-exclude="amistosos"> Amistosos</label></fieldset>
           </div>
         </header>
         
@@ -745,7 +769,13 @@
 
         <!-- CONTEÚDO: ESTATÍSTICAS POR ADVERSÁRIO -->
         <div id="content-estatisticas" class="hidden space-y-4">
-          <div class="overflow-x-auto">
+          <div class="adv-table-wrapper" data-adv-scroll-wrap="estadio-adv">
+            <div class="adv-scroll-hint" aria-hidden="true">
+              <span>Deslize para ver GP, GC, SG e Aprov.</span>
+              <span class="adv-scroll-hint-arrow">→</span>
+            </div>
+            <div class="adv-table-scroll-frame">
+              <div class="overflow-x-auto adv-table-scroller">
             <table class="adv-stats-table w-full text-left text-xs text-white/80">
               <thead class="text-[11px] font-bold uppercase tracking-wider bg-white/5 text-[#C5A059] border-b border-white/10">
                 <tr>
@@ -762,6 +792,8 @@
               </thead>
               <tbody id="estadio-adv-table-body" class="divide-y divide-white/5 font-mono text-[12px]"></tbody>
             </table>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -908,7 +940,7 @@
             <span id="classicos-kpi-taxa-sul" class="text-2xl font-black text-amber-300">0%</span>
             <i data-lucide="pie-chart" class="w-4 h-4 text-amber-400"></i>
           </div>
-          <span class="text-[10px] text-white/40 mt-1">Capacidade ~20.000</span>
+          <span class="text-[10px] text-white/40 mt-1">Capacidade ≈ 21.520</span>
         </div>
       </section>
 
@@ -1083,11 +1115,18 @@
               </tbody>
             </table>
           </div>
+          <div id="classicos-table-pagination" class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 text-xs text-white/60"></div>
         </div>
 
         <!-- CONTEÚDO 2: ESTATÍSTICAS POR ADVERSÁRIO (CLÁSSICOS) -->
         <div id="content-classicos-estatisticas" class="hidden space-y-4">
-          <div class="overflow-x-auto">
+          <div class="adv-table-wrapper" data-adv-scroll-wrap="classicos-adv">
+            <div class="adv-scroll-hint" aria-hidden="true">
+              <span>Deslize para ver GP, GC, SG e Aprov.</span>
+              <span class="adv-scroll-hint-arrow">→</span>
+            </div>
+            <div class="adv-table-scroll-frame">
+              <div class="overflow-x-auto adv-table-scroller">
             <table class="adv-stats-table w-full text-left text-xs text-white/80">
               <thead class="text-[11px] font-bold uppercase tracking-wider bg-white/5 text-[#C5A059] border-b border-white/10">
                 <tr>
@@ -1104,6 +1143,8 @@
               </thead>
               <tbody id="classicos-adv-table-body" class="divide-y divide-white/5 font-mono text-[12px]"></tbody>
             </table>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1167,7 +1208,7 @@
       </section>
     </div>
     <section class="rivals-card"><h2>Histórico por confronto</h2><div class="rivals-tabs"><button type="button" data-action="rivals-tab" data-rivals-tab="fv" class="is-active">Flamengo × Vasco</button><button type="button" data-action="rivals-tab" data-rivals-tab="fb">Flamengo × Botafogo</button><button type="button" data-action="rivals-tab" data-rivals-tab="vb">Vasco × Botafogo</button></div><div id="rivals-details"></div></section>
-    <p class="rivals-source-note">Fonte: arquivos CSV fornecidos pelo usuário; atualização dos rivais exige nova importação.</p>
+    <p class="rivals-source-note">Fonte: sincronização automática via Google Sheets (com base histórica local de contingência).</p>
   </div>
   </main>
 
@@ -1175,10 +1216,15 @@
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-center gap-2">
       <p>Grandes são os outros, o Fluminense é enorme</p>
       <span class="hidden sm:inline" aria-hidden="true">•</span>
-      <p>Fluminense FC • Dashboard Analítico • <strong id="dashboard-version" class="font-semibold text-emerald-100/70">v4.0.20</strong></p>
+      <p>Fluminense FC • Dashboard Analítico • <strong id="dashboard-version" class="font-semibold text-emerald-100/70">v4.0.23</strong></p>
     </div>
   </footer>
 
-  <script src="./app.js" defer></script>
+  <button type="button" id="back-to-top-btn" data-action="scroll-to-top" aria-label="Voltar ao topo da página" title="Voltar ao topo" hidden>
+    <i data-lucide="arrow-up" class="w-4 h-4" aria-hidden="true"></i>
+    <span class="back-to-top-label">Topo</span>
+  </button>
+
+  <script src="./app.js?v=4.0.23" defer></script>
 </body>
 </html>

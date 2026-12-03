@@ -1,4 +1,4 @@
-const DASHBOARD_VERSION = '4.0.20';
+const DASHBOARD_VERSION = '4.0.23';
 
 // V3.2.59 — Aba Público: sem linhas de grade internas; manter somente
 // a linha inferior do eixo X nos gráficos verticais e a linha esquerda
@@ -34,7 +34,7 @@ const CONFIG = Object.freeze({
   searchDebounceMs: 180,
   fallbackYear: new Date().getFullYear(),
   cacheKey: 'ffc-dashboard-v2.1-cache',
-  cacheVersion: 1,
+  cacheVersion: 2,
   urlStateVersion: '1',
   fetchTimeoutMs: 15000
 });
@@ -55,35 +55,45 @@ const classicosState = { competicao: [], adversario: [], presente: [], minAno: n
 let activeCharts = {};
 let filteredMatches = [];
 let tableCurrentPage = 1;
+let classicosCurrentPage = 1;
+let rivalsCurrentPage = 1;
 const tablePageSize = CONFIG.tablePageSize;
 let searchDebounceTimer = null;
 let mainTableSort = { key: 'date', direction: 'desc' };
 let classicosTableSort = { key: 'date', direction: 'desc' };
 let currentFilteredClassicos = [];
 let semRivaisAtivo = false;
+let semAmistososAtivo = false;
 // Linha do tempo é o padrão; preservar a escolha durante filtros e atualizações.
 let temporadaChartView = 'line';
 let diaSemanaChartView3266 = 'line'; // V3.2.66: linha por padrão, escolha preservada ao filtrar.
 let diaSemanaChartData3266 = null;
 let topMandanteView3264 = 'line';
-// V3.2.75 — exclusões independentes para cada gráfico de Público e Desempenho.
+// V4.0.22 — exclusões independentes (Clássicos, Estadual e Amistosos) para cada gráfico de Público e Desempenho.
 const audienceCardExclusions3275 = {
-  season:{classicos:false,estadual:false},
-  distribution:{classicos:false,estadual:false},
-  weekday:{classicos:false,estadual:false},
-  hour:{classicos:false,estadual:false},
-  performance:{classicos:false,estadual:false},
-  top:{classicos:true,estadual:false}
+  season:{classicos:false,estadual:false,amistosos:false},
+  distribution:{classicos:false,estadual:false,amistosos:false},
+  weekday:{classicos:false,estadual:false,amistosos:false},
+  hour:{classicos:false,estadual:false,amistosos:false},
+  performance:{classicos:false,estadual:false,amistosos:false},
+  top:{classicos:true,estadual:false,amistosos:false}
 };
 let distributionChartView3275='line';
 let hourChartView3275='line';
 let hourChartData3275=null;
 let distributionChartData3275=null;
+function isAmistosoCompetition(torneio) {
+  return normalizeComparable(torneio).includes('amistoso');
+}
+function isEstadualCompetition(match) {
+  return !isAmistosoCompetition(match?.torneio) && !publicSulIsMajorCompetition3273(match);
+}
 function audienceCardEligible3275(card,match) {
   const x=audienceCardExclusions3275[card];
   if(!x)return true;
   return (!x.classicos||!isRivalRapido(match.adv)) &&
-    (!x.estadual||publicSulIsMajorCompetition3273(match));
+    (!x.estadual||!isEstadualCompetition(match)) &&
+    (!x.amistosos||!isAmistosoCompetition(match.torneio));
 }
 function setAudienceCardExclude3275(card,key,checked) {
   if(!Object.prototype.hasOwnProperty.call(audienceCardExclusions3275,card) ||
@@ -700,6 +710,7 @@ function switchTableTab(tab) {
     btnEstatisticas.className = "px-4 py-2 text-xs font-bold rounded-md bg-[#C5A059] text-[#0A120F] transition whitespace-nowrap";
     btnCatalogo.className = "px-4 py-2 text-xs font-bold text-white/70 hover:text-white rounded-md transition whitespace-nowrap hover:bg-white/5";
     if (searchContainer) searchContainer.style.display = 'none';
+    requestAnimationFrame(syncAllAdvScrollHints);
   }
 }
 
@@ -720,6 +731,7 @@ function switchClassicosTableTab(tab) {
     contentEstatisticas.classList.remove('hidden');
     btnEstatisticas.className = "px-4 py-2 text-xs font-bold rounded-md bg-[#C5A059] text-[#0A120F] transition whitespace-nowrap";
     btnCatalogo.className = "px-4 py-2 text-xs font-bold text-white/70 hover:text-white rounded-md transition whitespace-nowrap hover:bg-white/5";
+    requestAnimationFrame(syncAllAdvScrollHints);
   }
 }
 
@@ -777,11 +789,22 @@ function switchTab(tabName) {
   if (window.lucide) lucide.createIcons();
 }
 
-async function fetchLiveGoogleSheet() {
+function formatCacheTimestamp(isoString) {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return 'cache local';
+  return `${date.toLocaleDateString('pt-BR')} às ${date.toLocaleTimeString('pt-BR')}`;
+}
+
+async function fetchLiveGoogleSheet(options = {}) {
   if (fetchLiveGoogleSheet.isRunning) return;
   fetchLiveGoogleSheet.isRunning = true;
+  const { background = false, cacheUpdatedAt = null } = options;
   setLoadingState(true);
-  setUpdateStatus('Sincronizando com nuvem...');
+  if (background && cacheUpdatedAt) {
+    setUpdateStatus(`Exibindo cache de ${formatCacheTimestamp(cacheUpdatedAt)} • Atualizando...`, false);
+  } else {
+    setUpdateStatus('Sincronizando com nuvem...', false);
+  }
 
   try {
     const cacheBuster = Date.now();
@@ -825,7 +848,7 @@ async function fetchLiveGoogleSheet() {
       else if (mando === 'N') mando = 'Neutro';
 
       const comp = normalizeText(row['Competição'] || row['Torneio']) || '-';
-      if (isNotCountedCompetition(comp) || normalizeComparable(comp).includes('amistoso')) return;
+      if (isNotCountedCompetition(comp)) return;
 
       const adv = normalizeText(row['Adversário']) || 'A Definir';
       const estadioOriginal = normalizeText(row['Estádio']) || 'A Definir';
@@ -934,9 +957,10 @@ async function fetchLiveGoogleSheet() {
     console.warn('Erro ao buscar/validar a base:', err);
     const cache = loadValidCache();
     if (cache) {
-      applyLoadedData(cache.matches, cache.classicos);
-      const cachedAt = new Date(cache.updatedAt);
-      const cachedLabel = Number.isNaN(cachedAt.getTime()) ? 'data desconhecida' : `${cachedAt.toLocaleDateString('pt-BR')} às ${cachedAt.toLocaleTimeString('pt-BR')}`;
+      if (!background || !MATCHES_DATA.length) {
+        applyLoadedData(cache.matches, cache.classicos);
+      }
+      const cachedLabel = formatCacheTimestamp(cache.updatedAt);
       const cause = describeUpdateError(err);
       setUpdateStatus(`${cause}. Exibindo última base válida de ${cachedLabel}.`, true);
     } else {
@@ -962,6 +986,8 @@ function restoreFiltersFromUrl() {
     });
     semRivaisAtivo = params.get('semRivais') === '1';
     updateSemRivaisButton();
+    semAmistososAtivo = params.get('semAmistosos') === '1';
+    updateSemAmistososButton();
     const search = normalizeText(params.get('busca') || '');
     const searchBox = document.getElementById('search-adversario');
     if (searchBox && search) searchBox.value = search;
@@ -977,6 +1003,7 @@ function syncFiltersToUrl() {
     url.searchParams.delete('busca');
     url.searchParams.delete('v');
     url.searchParams.delete('semRivais');
+    url.searchParams.delete('semAmistosos');
 
     Object.entries(URL_FILTER_KEYS).forEach(([stateKey, paramKey]) => {
       selectedState[stateKey].forEach(value => url.searchParams.append(paramKey, value));
@@ -985,8 +1012,9 @@ function syncFiltersToUrl() {
     const search = normalizeText(searchBox?.value || '');
     if (search) url.searchParams.set('busca', search);
     if (semRivaisAtivo) url.searchParams.set('semRivais', '1');
+    if (semAmistososAtivo) url.searchParams.set('semAmistosos', '1');
 
-    const hasState = Object.values(selectedState).some(values => values.length > 0) || Boolean(search) || semRivaisAtivo;
+    const hasState = Object.values(selectedState).some(values => values.length > 0) || Boolean(search) || semRivaisAtivo || semAmistososAtivo;
     if (hasState) url.searchParams.set('v', CONFIG.urlStateVersion);
     history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
   } catch (err) {
@@ -1104,6 +1132,7 @@ function getMatchesExcluding(excludeDimension) {
     if (setAdv && !setAdv.has(m.adv)) return false;
     if (setPres && !setPres.has(m.presente)) return false;
     if (semRivaisAtivo && isRivalRapido(m.adv)) return false;
+    if (semAmistososAtivo && isAmistosoCompetition(m.torneio)) return false;
     if (search && !m.advLower.includes(search)) return false;
     return true;
   });
@@ -1263,6 +1292,28 @@ function renderActiveBadges() {
     }
   });
 
+  const quickToggles = [
+    { active: semRivaisAtivo, label: 'Sem Rivais', onRemove: () => toggleSemRivais() },
+    { active: semAmistososAtivo, label: 'Sem Amistosos', onRemove: () => toggleSemAmistosos() }
+  ];
+  quickToggles.forEach(item => {
+    if (!item.active) return;
+    hasFilters = true;
+    const pill = document.createElement('span');
+    pill.className = 'ms-pill text-[11px] px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5';
+    const valueStrong = document.createElement('strong');
+    valueStrong.className = 'font-medium';
+    valueStrong.textContent = item.label;
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'hover:text-white transition ml-0.5 text-xs font-bold';
+    removeBtn.setAttribute('aria-label', `Remover filtro ${item.label}`);
+    removeBtn.textContent = '×';
+    removeBtn.addEventListener('click', item.onRemove);
+    pill.append(valueStrong, removeBtn);
+    badgesContainer.appendChild(pill);
+  });
+
   if (hasFilters) {
     const clearBtn = document.createElement('button');
     clearBtn.className = 'text-[11px] font-semibold text-rose-300 hover:text-white transition ml-2 underline';
@@ -1284,6 +1335,8 @@ function resetFilters() {
   selectedState.mando = [];
   semRivaisAtivo = false;
   updateSemRivaisButton();
+  semAmistososAtivo = false;
+  updateSemAmistososButton();
   document.querySelectorAll('#view-estadio input[type="text"]').forEach(input => input.value = '');
   const searchBox = document.getElementById("search-adversario");
   if (searchBox) searchBox.value = "";
@@ -1307,6 +1360,26 @@ function updateSemRivaisButton() {
 function toggleSemRivais() {
   semRivaisAtivo = !semRivaisAtivo;
   updateSemRivaisButton();
+  applyFilters();
+}
+
+function updateSemAmistososButton() {
+  const btn = document.getElementById('btn-sem-amistosos');
+  const label = document.getElementById('label-sem-amistosos');
+  const icon = document.getElementById('icon-sem-amistosos');
+  if (!btn || !label) return;
+  btn.setAttribute('aria-pressed', semAmistososAtivo ? 'true' : 'false');
+  label.textContent = semAmistososAtivo ? 'Ativado' : 'Desativado';
+  btn.classList.toggle('bg-[#0E4735]', semAmistososAtivo);
+  btn.classList.toggle('border-[#C5A059]', semAmistososAtivo);
+  label.classList.toggle('text-[#C5A059]', semAmistososAtivo);
+  if (icon) icon.setAttribute('data-lucide', semAmistososAtivo ? 'toggle-right' : 'toggle-left');
+  if (window.lucide) lucide.createIcons();
+}
+
+function toggleSemAmistosos() {
+  semAmistososAtivo = !semAmistososAtivo;
+  updateSemAmistososButton();
   applyFilters();
 }
 
@@ -1388,6 +1461,7 @@ function applyFilters() {
     if (setAdv && !setAdv.has(m.adv)) return false;
     if (setPres && !setPres.has(m.presente)) return false;
     if (semRivaisAtivo && isRivalRapido(m.adv)) return false;
+    if (semAmistososAtivo && isAmistosoCompetition(m.torneio)) return false;
     if (search && !m.advLower.includes(search)) return false;
     return true;
   });
@@ -2574,7 +2648,7 @@ function setTopVisitanteMinJogos3269(value) {
 // V3.2.73 — Setor Sul: exclusões compartilhadas, evolução mensal no desktop e anual no mobile.
 // As opções são locais ao card, sem modificar os filtros gerais ou a aba Clássicos.
 let publicSulView3272 = 'ranking';
-const publicSulExclude3272 = {classicos:false,estadual:false};
+const publicSulExclude3272 = {classicos:false,estadual:false,amistosos:false};
 let publicSulMatches3272 = [];
 const PUBLIC_SUL_COMPETITIONS_3273 = [
   ['campeonato brasileiro', 'brasileirao', 'serie a'],
@@ -2591,7 +2665,8 @@ function publicSulIsMajorCompetition3273(m) {
 function publicSulEligible3272(matches) {
   return matches.filter(m =>
     (!publicSulExclude3272.classicos || !isRivalRapido(m.adv)) &&
-    (!publicSulExclude3272.estadual || publicSulIsMajorCompetition3273(m))
+    (!publicSulExclude3272.estadual || !isEstadualCompetition(m)) &&
+    (!publicSulExclude3272.amistosos || !isAmistosoCompetition(m.torneio))
   );
 }
 function setPublicSulView3272(view) {
@@ -3340,8 +3415,10 @@ function sortCatalog(scope, key) {
     state.key = key;
     state.direction = ['date', 'attendance', 'visitors', 'south', 'southRate'].includes(key) ? 'desc' : 'asc';
   }
-  if (scope === 'classicos') renderClassicosTable(currentFilteredClassicos);
-  else {
+  if (scope === 'classicos') {
+    classicosCurrentPage = 1;
+    renderClassicosTable(currentFilteredClassicos);
+  } else {
     tableCurrentPage = 1;
     renderTable();
   }
@@ -3357,6 +3434,7 @@ function mainFilterSummary() {
     if (values.length) items.push(`${labels[key] || key}: ${values.join(', ')}`);
   });
   if (semRivaisAtivo) items.push('Sem Rivais');
+  if (semAmistososAtivo) items.push('Sem Amistosos');
   const search = normalizeText(document.getElementById('search-adversario')?.value || '');
   if (search) items.push(`Busca: “${search}”`);
   return items;
@@ -3615,7 +3693,12 @@ function renderAdvTable(tbodyId, advStats) {
     const sgColor = sg > 0 ? 'text-emerald-400' : sg < 0 ? 'text-rose-400' : 'text-white/70';
 
     return `<tr class="hover:bg-white/[0.04] transition border-b border-white/5">
-      <td class="p-3 font-sans font-bold text-white" title="${escapeHtml(adv)}">${escapeHtml(adv)}</td>
+      <td class="p-3 font-sans font-bold text-white" title="Ver partidas contra ${escapeHtml(adv)}">
+        <button type="button" data-action="drilldown-adv" data-adv-scope="${scope}" data-adv-name="${escapeHtml(adv)}" class="adv-drilldown-btn" aria-label="Filtrar partidas contra ${escapeHtml(adv)}">
+          <span class="adv-drilldown-name">${escapeHtml(adv)}</span>
+          <span class="adv-drilldown-arrow" aria-hidden="true">›</span>
+        </button>
+      </td>
       <td class="p-3 text-center text-white/90 font-bold">${s.jog}</td>
       <td class="p-3 text-center text-emerald-400 font-bold">${s.v}</td>
       <td class="p-3 text-center text-amber-300">${s.e}</td>
@@ -3626,6 +3709,64 @@ function renderAdvTable(tbodyId, advStats) {
       <td class="p-3 text-right text-[#C5A059] font-bold">${ap}</td>
     </tr>`;
   }).join('');
+
+  requestAnimationFrame(syncAllAdvScrollHints);
+}
+
+// V4.0.21 — Drill-down ao clicar no adversário (Público e Desempenho + Clássicos)
+function drilldownAdversario(scope, advName) {
+  const opponent = normalizeText(advName);
+  if (!opponent) return;
+
+  if (scope === 'classicos-adv') {
+    classicosState.adversario = [opponent];
+    applyClassicosFilters();
+    switchClassicosTableTab('catalogo');
+    const targetEl = document.getElementById('content-classicos-catalogo');
+    if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return;
+  }
+
+  if (semRivaisAtivo && isRivalRapido(opponent)) {
+    semRivaisAtivo = false;
+    updateSemRivaisButton();
+  }
+  const searchBox = document.getElementById('search-adversario');
+  if (searchBox && searchBox.value) searchBox.value = '';
+  selectedState.adversario = [opponent];
+  applyFilters();
+  switchTableTab('catalogo');
+  const targetEl = document.getElementById('content-catalogo');
+  if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// V4.0.21 — Indicador de rolagem horizontal (mobile) nas tabelas de Estatísticas por Adversário
+function syncAdvScrollHint(wrapper) {
+  if (!wrapper) return;
+  const scroller = wrapper.querySelector('.adv-table-scroller');
+  if (!scroller) return;
+  const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+  const hasOverflow = maxScroll > 6;
+  const hasMoreRight = hasOverflow && (maxScroll - scroller.scrollLeft) > 6;
+  const hasScrolled = scroller.scrollLeft > 12;
+  wrapper.classList.toggle('has-overflow-x', hasOverflow);
+  wrapper.classList.toggle('has-more-right', hasMoreRight);
+  wrapper.classList.toggle('has-scrolled-x', hasScrolled);
+}
+
+function syncAllAdvScrollHints() {
+  document.querySelectorAll('[data-adv-scroll-wrap]').forEach(syncAdvScrollHint);
+}
+
+function initAdvScrollHints() {
+  document.querySelectorAll('[data-adv-scroll-wrap]').forEach(wrapper => {
+    const scroller = wrapper.querySelector('.adv-table-scroller');
+    if (!scroller || scroller.dataset.scrollHintBound) return;
+    scroller.dataset.scrollHintBound = 'true';
+    scroller.addEventListener('scroll', () => syncAdvScrollHint(wrapper), { passive: true });
+  });
+  window.addEventListener('resize', syncAllAdvScrollHints, { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(syncAllAdvScrollHints, 120), { passive: true });
 }
 
 function navigatePage(direction) {
@@ -4444,6 +4585,7 @@ function applyClassicosFilters() {
   classicosSulFilteredContext3270 = filteredClassicos;
   classicosSulPandemicYears3270 = sulPandemicYearsClassicos3270;
   renderClassicosSulPanel3270();
+  classicosCurrentPage = 1;
   renderClassicosTable(filteredClassicos);
   renderAdvTable('classicos-adv-table-body', advStatsClassicos);
 }
@@ -4719,20 +4861,50 @@ function evolucaoSaldoThemeColors() {
 
 function renderClassicosTable(data) {
   const tbody = document.getElementById('classicos-table-body');
+  const pag = document.getElementById('classicos-table-pagination');
   if (!tbody) return;
   const sorted = sortedTableData(data, classicosTableSort);
   renderCatalogSummary('classicos', sorted.length);
   updateSortIndicators('classicos', classicosTableSort);
   if (sorted.length === 0) {
     tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-white/40 italic">Nenhum clássico encontrado para os filtros selecionados.</td></tr>`;
+    if (pag) pag.innerHTML = '';
     return;
   }
-  tbody.innerHTML = sorted.map(c => `<tr class="hover:bg-white/[0.04] transition border-b border-white/5">
+  const totalPages = Math.ceil(sorted.length / tablePageSize) || 1;
+  if (classicosCurrentPage > totalPages) classicosCurrentPage = totalPages;
+  if (classicosCurrentPage < 1) classicosCurrentPage = 1;
+  const start = (classicosCurrentPage - 1) * tablePageSize;
+  const end = start + tablePageSize;
+  const pageItems = sorted.slice(start, end);
+
+  tbody.innerHTML = pageItems.map(c => `<tr class="hover:bg-white/[0.04] transition border-b border-white/5">
       <td class="p-3 text-white/90">${escapeHtml(formatCatalogDate(c.data))}</td>
       <td class="p-3 font-sans font-bold text-white">${escapeHtml(c.adv)}</td>
       <td class="p-3 text-center">${resultBadge(c)}</td>
       <td class="p-3 font-sans text-[11px] text-white/80 max-w-[170px] truncate" title="${escapeHtml(c.torneio)}">${escapeHtml(c.torneio)}</td>
     </tr>`).join('');
+
+  if (pag) {
+    pag.innerHTML = `
+      <div class="font-sans">Mostrando <strong class="text-white">${start + 1}</strong> a <strong class="text-white">${Math.min(end, sorted.length)}</strong> de <strong class="text-white">${sorted.length}</strong> partidas</div>
+      <div class="flex items-center gap-2 font-sans">
+        <button type="button" data-action="navigate-classicos-page" data-direction="-1" ${classicosCurrentPage === 1 ? 'disabled' : ''} class="px-3 py-1.5 bg-white/5 rounded-lg border border-white/10 transition ${classicosCurrentPage === 1 ? 'opacity-30 cursor-not-allowed' : 'hover:text-[#C5A059] active:scale-95'}">Anterior</button>
+        <span class="px-2 text-white/60">Página <strong>${classicosCurrentPage}</strong> de <strong>${totalPages}</strong></span>
+        <button type="button" data-action="navigate-classicos-page" data-direction="1" ${classicosCurrentPage >= totalPages ? 'disabled' : ''} class="px-3 py-1.5 bg-white/5 rounded-lg border border-white/10 transition ${classicosCurrentPage >= totalPages ? 'opacity-30 cursor-not-allowed' : 'hover:text-[#C5A059] active:scale-95'}">Próxima</button>
+      </div>
+    `;
+  }
+}
+
+function navigateClassicosPage(direction) {
+  const totalPages = Math.ceil(currentFilteredClassicos.length / tablePageSize) || 1;
+  const newPage = classicosCurrentPage + direction;
+  if (newPage >= 1 && newPage <= totalPages) {
+    classicosCurrentPage = newPage;
+    renderClassicosTable(currentFilteredClassicos);
+    document.getElementById('content-classicos-catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
 }
 
 // Recuperação responsiva: corrige canvases restaurados com dimensões incorretas
@@ -4809,6 +4981,7 @@ function handleDelegatedClick(event) {
     'toggle-classicos-recent-form-matches': () => toggleClassicosRecentFormMatches(),
     'reset-filters': () => resetFilters(),
     'toggle-sem-rivais': () => toggleSemRivais(),
+    'toggle-sem-amistosos': () => toggleSemAmistosos(),
     'reset-classicos-filters': () => resetClassicosFilters(),
     'temporada-chart-view': () => setTemporadaChartView(target.dataset.view),
     'dia-semana-chart-view': () => setDiaSemanaChartView3266(target.dataset.view),
@@ -4832,8 +5005,12 @@ function handleDelegatedClick(event) {
     'export-filtered-csv': () => exportFilteredCsv(),
     'export-classicos-csv': () => exportClassicosFilteredCsv(),
     'navigate-page': () => navigatePage(Number(target.dataset.direction)),
+    'navigate-classicos-page': () => navigateClassicosPage(Number(target.dataset.direction)),
+    'navigate-rivals-page': () => navigateRivalsPage(Number(target.dataset.direction)),
+    'scroll-to-top': () => window.scrollTo({ top: 0, behavior: 'smooth' }),
     'sort-catalog': () => sortCatalog(target.dataset.sortScope, target.dataset.sortKey),
     'sort-adv-table': () => sortAdvTable(target.dataset.sortScope, target.dataset.sortKey),
+    'drilldown-adv': () => drilldownAdversario(target.dataset.advScope, target.dataset.advName),
     'catalog-mobile-sort-direction': () => { mainTableSort.direction = mainTableSort.direction === 'asc' ? 'desc' : 'asc'; tableCurrentPage = 1; renderTable(); },
     'switch-tab': () => switchTab(target.dataset.tab),
     'toggle-rivals-menu': () => toggleRivalsMenu(),
@@ -4887,6 +5064,29 @@ function initEventHandlers() {
   document.addEventListener('click', handleDelegatedClick);
   document.addEventListener('input', handleDelegatedInput);
   document.addEventListener('change', handleDelegatedChange);
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    document.querySelectorAll('.ms-dropdown-menu').forEach(p => p.classList.add('hidden'));
+    const rivalsMenu = document.getElementById('rivals-menu');
+    if (rivalsMenu && !rivalsMenu.classList.contains('hidden')) {
+      rivalsMenu.classList.add('hidden');
+      document.getElementById('rivals-menu-button')?.setAttribute('aria-expanded', 'false');
+    }
+  });
+  initAdvScrollHints();
+  initBackToTopButton();
+}
+
+function initBackToTopButton() {
+  const btn = document.getElementById('back-to-top-btn');
+  if (!btn || btn.dataset.bound) return;
+  btn.dataset.bound = 'true';
+  const toggleVisibility = () => {
+    const scrolled = (window.scrollY || document.documentElement.scrollTop || 0) > 420;
+    btn.hidden = !scrolled;
+  };
+  window.addEventListener('scroll', toggleVisibility, { passive: true });
+  toggleVisibility();
 }
 
 function initDashboard() {
@@ -4897,7 +5097,15 @@ function initDashboard() {
   restoreFiltersFromUrl();
   initPublicFiltersPanel();
   if (window.lucide) lucide.createIcons();
-  fetchLiveGoogleSheet();
+
+  // V4.0.21 — Stale-While-Revalidate: exibe cache local válido de imediato e sincroniza em segundo plano.
+  const cached = loadValidCache();
+  if (cached) {
+    applyLoadedData(cached.matches, cached.classicos);
+    fetchLiveGoogleSheet({ background: true, cacheUpdatedAt: cached.updatedAt });
+  } else {
+    fetchLiveGoogleSheet();
+  }
 }
 
 
@@ -5122,23 +5330,60 @@ function renderRivals(){
  setRivalsTab(rivalsActiveTab);renderRivalsChart();renderRivalsInsights();
 }
 
-function setRivalsTab(key){
- const d=RIVALS_DATA[key];if(!d)return;rivalsActiveTab=key;
+function setRivalsTab(key, keepPage = false){
+ const d=RIVALS_DATA[key];if(!d)return;
+ if(!keepPage || rivalsActiveTab!==key) rivalsCurrentPage=1;
+ rivalsActiveTab=key;
  document.querySelectorAll('[data-rivals-tab]').forEach(b=>b.classList.toggle('is-active',b.dataset.rivalsTab===key));
  const filtered=rivalsFilteredRows(d),s=rivalsStatsFiltered(d,filtered),box=document.getElementById('rivals-details');if(!box)return;box.replaceChildren();
  const summary=document.createElement('p');summary.className='rivals-summary';summary.textContent=filtered.length+' jogos · '+d.a+': '+s.wins[d.a]+' vitórias · Empates: '+s.draws+' · '+d.b+': '+s.wins[d.b]+' vitórias';box.append(summary);
+ const ordered=[...filtered].reverse();
+ const totalPages=Math.ceil(ordered.length/tablePageSize)||1;
+ if(rivalsCurrentPage>totalPages) rivalsCurrentPage=totalPages;
+ if(rivalsCurrentPage<1) rivalsCurrentPage=1;
+ const start=(rivalsCurrentPage-1)*tablePageSize;
+ const end=start+tablePageSize;
+ const pageRows=ordered.slice(start,end);
  const wrap=document.createElement('div');wrap.className='rivals-table-wrap';const table=document.createElement('table');table.className='rivals-table';
  const thead=document.createElement('thead');thead.innerHTML='<tr><th>Data</th><th>Confronto</th><th>Placar</th><th>Competição</th><th>Observações</th></tr>';const tbody=document.createElement('tbody');
- [...filtered].reverse().forEach(r=>{
-  const tr=document.createElement('tr');
-  [formatRivalsTableDate(r),d.a+' × '+d.b,r[2]+' × '+r[3],r[4],r[5]||'—'].forEach((v,i)=>{
-   const td=document.createElement('td');td.textContent=v;
-   if(i===0)td.className='rivals-cell-date';
-   if(i===1)td.className='rivals-cell-confronto';
-   tr.append(td);
-  });tbody.append(tr);
- });
+ if(!pageRows.length){
+  const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=5;td.className='text-center opacity-60 py-6';td.textContent='Nenhuma partida encontrada para os filtros selecionados.';tr.append(td);tbody.append(tr);
+ }else{
+  pageRows.forEach(r=>{
+   const tr=document.createElement('tr');
+   [formatRivalsTableDate(r),d.a+' × '+d.b,r[2]+' × '+r[3],r[4],r[5]||'—'].forEach((v,i)=>{
+    const td=document.createElement('td');td.textContent=v;
+    if(i===0)td.className='rivals-cell-date';
+    if(i===1)td.className='rivals-cell-confronto';
+    tr.append(td);
+   });tbody.append(tr);
+  });
+ }
  table.append(thead,tbody);wrap.append(table);box.append(wrap);
+ if(ordered.length>0){
+  const pag=document.createElement('div');
+  pag.className='rivals-pagination flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 text-xs opacity-80';
+  pag.innerHTML=`
+    <div class="font-sans">Mostrando <strong>${start + 1}</strong> a <strong>${Math.min(end, ordered.length)}</strong> de <strong>${ordered.length}</strong> partidas</div>
+    <div class="flex items-center gap-2 font-sans">
+      <button type="button" data-action="navigate-rivals-page" data-direction="-1" ${rivalsCurrentPage === 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border transition ${rivalsCurrentPage === 1 ? 'opacity-30 cursor-not-allowed' : 'hover:border-[#C5A059] active:scale-95'}">Anterior</button>
+      <span class="px-2">Página <strong>${rivalsCurrentPage}</strong> de <strong>${totalPages}</strong></span>
+      <button type="button" data-action="navigate-rivals-page" data-direction="1" ${rivalsCurrentPage >= totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border transition ${rivalsCurrentPage >= totalPages ? 'opacity-30 cursor-not-allowed' : 'hover:border-[#C5A059] active:scale-95'}">Próxima</button>
+    </div>
+  `;
+  box.append(pag);
+ }
+}
+function navigateRivalsPage(direction){
+ const d=RIVALS_DATA[rivalsActiveTab];if(!d)return;
+ const total=rivalsFilteredRows(d).length;
+ const totalPages=Math.ceil(total/tablePageSize)||1;
+ const next=rivalsCurrentPage+direction;
+ if(next>=1 && next<=totalPages){
+  rivalsCurrentPage=next;
+  setRivalsTab(rivalsActiveTab,true);
+  document.getElementById('rivals-details')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+ }
 }
 function formatRivalsTableDate(row) {
  const raw=String(row[0]||'').trim();

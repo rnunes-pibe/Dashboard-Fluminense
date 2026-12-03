@@ -3809,8 +3809,8 @@ html[data-theme="light"] .adv-stats-table tbody td:nth-child(9) { color: #9a6b16
 }
 
 /* V4.0.20 (ajuste) — Cabeçalho congelado nas tabelas de Estatísticas por Adversário (Público e Clássicos) */
-#content-estatisticas > .overflow-x-auto,
-#content-classicos-estatisticas > .overflow-x-auto {
+#content-estatisticas .adv-table-scroller,
+#content-classicos-estatisticas .adv-table-scroller {
   max-height: 70vh;
   overflow-x: auto;
   overflow-y: auto;
@@ -3841,4 +3841,417 @@ html[data-theme="light"] .adv-stats-table thead th {
   #content-classicos-estatisticas .adv-stats-table thead th:first-child {
     z-index: 12;
   }
+}
+
+/* V4.0.21 — Drill-down por adversário + indicador de rolagem horizontal mobile */
+.adv-drilldown-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.adv-drilldown-name {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adv-drilldown-arrow {
+  flex: 0 0 auto;
+  font-size: 13px;
+  line-height: 1;
+  color: #C5A059;
+  opacity: 0.45;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.adv-drilldown-btn:hover,
+.adv-drilldown-btn:focus-visible {
+  color: #f4d47f;
+}
+.adv-drilldown-btn:hover .adv-drilldown-name {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.adv-drilldown-btn:hover .adv-drilldown-arrow,
+.adv-drilldown-btn:focus-visible .adv-drilldown-arrow {
+  opacity: 1;
+  transform: translateX(2px);
+}
+.adv-drilldown-btn:focus-visible {
+  outline: 2px solid #C5A059;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+html[data-theme="light"] .adv-drilldown-btn:hover,
+html[data-theme="light"] .adv-drilldown-btn:focus-visible {
+  color: #104C37 !important;
+}
+html[data-theme="light"] .adv-drilldown-arrow {
+  color: #176346;
+  opacity: 0.55;
+}
+
+/* Wrapper e indicador de rolagem horizontal (visível apenas no mobile quando há overflow) */
+.adv-table-wrapper {
+  position: relative;
+}
+.adv-table-scroll-frame {
+  position: relative;
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+.adv-scroll-hint {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .adv-table-wrapper.has-overflow-x .adv-scroll-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    margin-bottom: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(197, 160, 89, 0.35);
+    background: rgba(14, 71, 53, 0.45);
+    color: #E8C978;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+    float: right;
+    transition: opacity 0.22s ease;
+  }
+  .adv-table-wrapper.has-overflow-x .adv-table-scroll-frame {
+    clear: both;
+  }
+  .adv-table-wrapper.has-scrolled-x .adv-scroll-hint {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .adv-scroll-hint-arrow {
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  html[data-theme="light"] .adv-table-wrapper.has-overflow-x .adv-scroll-hint {
+    background: #e8f2ea;
+    border-color: #b7d0bd;
+    color: #14532D;
+  }
+
+  /* Degradê sutil na borda direita indicando colunas ocultas (GP, GC, SG, Aprov.) */
+  .adv-table-scroll-frame::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 26px;
+    pointer-events: none;
+    z-index: 15;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    background: linear-gradient(to right, rgba(14, 26, 21, 0), rgba(14, 26, 21, 0.92));
+  }
+  .adv-table-wrapper.has-more-right .adv-table-scroll-frame::after {
+    opacity: 1;
+  }
+  html[data-theme="light"] .adv-table-scroll-frame::after {
+    background: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.94));
+  }
+
+  /* Mantém a célula de adversário enxuta dentro dos 122px do mobile */
+  #content-estatisticas .adv-drilldown-btn,
+  #content-classicos-estatisticas .adv-drilldown-btn {
+    gap: 3px;
+  }
+  #content-estatisticas .adv-drilldown-arrow,
+  #content-classicos-estatisticas .adv-drilldown-arrow {
+    font-size: 11px;
+  }
+}
+
+/* V4.0.22 — Filtro global "Sem Amistosos" (modos claro e escuro) +
+   Checkboxes "Excluir jogos" desmembrados em Clássicos / Estadual / Amistosos
+   (Desktop Opção 3 em 52px; Mobile Padrão 1 Sugestão 4 em 50px; Mobile Padrão 2 1 linha em 50px). */
+
+/* Estado ativo/inativo de #btn-sem-amistosos idêntico ao #btn-sem-rivais */
+#btn-sem-amistosos[aria-pressed="true"] {
+  background: #0E4735 !important;
+  border-color: #C5A059 !important;
+  box-shadow: inset 0 0 0 1px rgba(197, 160, 89, .16), 0 0 0 2px rgba(16, 185, 129, .08);
+}
+#btn-sem-amistosos[aria-pressed="true"] #label-sem-amistosos {
+  color: #E8C978 !important;
+  font-weight: 700;
+}
+html[data-theme="light"] #btn-sem-amistosos:not([aria-pressed="true"]) {
+  background: #fff !important;
+  color: #355546 !important;
+  border-color: #b7d0bd !important;
+}
+html[data-theme="light"] #btn-sem-amistosos:not([aria-pressed="true"]) span {
+  color: #355546 !important;
+}
+
+/* Desktop (>= 768px) — Opção 3: 3 checkboxes lado a lado em 1 linha, 14px, 52px de altura e largura preservada */
+@media (min-width: 768px) {
+  .exclusions-triple-4022.audience-exclusions-3275,
+  .exclusions-triple-4022.sul3272-exclusions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    align-content: center !important;
+    justify-content: flex-start !important;
+    height: 52px !important;
+    min-height: 52px !important;
+    max-height: 52px !important;
+    padding: 8px 9px 7px !important;
+    gap: 0 10px !important;
+    box-sizing: border-box !important;
+  }
+  .exclusions-triple-4022.audience-exclusions-3275 label,
+  .exclusions-triple-4022.sul3272-exclusions label {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+  .exclusions-triple-4022.audience-exclusions-3275 input,
+  .exclusions-triple-4022.sul3272-exclusions input {
+    width: 14px !important;
+    height: 14px !important;
+    flex: 0 0 14px !important;
+    margin: 0 !important;
+  }
+}
+
+/* Mobile (<= 767px) — Padrão 1 (5 cards 50/50 com Tipo de gráfico): Sugestão 4 em 50px
+   Linha 1: Clássicos | Linha 2: Estadual + Amistosos lado a lado */
+@media (max-width: 767px) {
+  .audience-dual-controls-3277 > .exclusions-triple-4022.audience-exclusions-3275,
+  #section-top-mandante-3264 > .audience-dual-controls-3277 > .exclusions-triple-4022.audience-exclusions-3275 {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    align-content: center !important;
+    justify-content: flex-start !important;
+    height: 50px !important;
+    min-height: 50px !important;
+    max-height: 50px !important;
+    padding: 3px 6px 4px !important;
+    row-gap: 2px !important;
+    column-gap: 7px !important;
+    box-sizing: border-box !important;
+  }
+  .audience-dual-controls-3277 > .exclusions-triple-4022.audience-exclusions-3275 legend,
+  #section-top-mandante-3264 > .audience-dual-controls-3277 > .exclusions-triple-4022.audience-exclusions-3275 legend {
+    font-size: 10px !important;
+    line-height: 1 !important;
+    margin-left: 3px !important;
+    padding: 0 3px !important;
+  }
+  .audience-dual-controls-3277 > .exclusions-triple-4022.audience-exclusions-3275 label,
+  #section-top-mandante-3264 > .audience-dual-controls-3277 > .exclusions-triple-4022.audience-exclusions-3275 label {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+    font-size: 10px !important;
+    line-height: 1.12 !important;
+    white-space: nowrap !important;
+    flex: 0 0 auto !important;
+  }
+  .audience-dual-controls-3277 > .exclusions-triple-4022.audience-exclusions-3275 label.exclusions-item-classicos,
+  #section-top-mandante-3264 > .audience-dual-controls-3277 > .exclusions-triple-4022.audience-exclusions-3275 label.exclusions-item-classicos {
+    flex: 1 0 100% !important;
+  }
+  .audience-dual-controls-3277 > .exclusions-triple-4022.audience-exclusions-3275 input,
+  #section-top-mandante-3264 > .audience-dual-controls-3277 > .exclusions-triple-4022.audience-exclusions-3275 input {
+    width: 12px !important;
+    height: 12px !important;
+    flex: 0 0 12px !important;
+    margin: 0 !important;
+  }
+
+  /* Mobile (<= 767px) — Padrão 2 (2 cards de largura cheia: Desempenho por Temporada e Setor Sul):
+     3 checkboxes em 1 linha horizontal com 50px de altura */
+  #section-desempenho-temporada .exclusions-fullrow-4022,
+  #public-sul-card-3276 .exclusions-fullrow-4022 {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    align-content: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    height: 50px !important;
+    min-height: 50px !important;
+    max-height: 50px !important;
+    padding: 5px 10px 6px !important;
+    gap: 0 14px !important;
+    box-sizing: border-box !important;
+  }
+  #section-desempenho-temporada .exclusions-fullrow-4022 legend,
+  #public-sul-card-3276 .exclusions-fullrow-4022 legend {
+    font-size: 11px !important;
+    line-height: 1.1 !important;
+    padding: 0 4px !important;
+    margin-left: 4px !important;
+  }
+  #section-desempenho-temporada .exclusions-fullrow-4022 label,
+  #public-sul-card-3276 .exclusions-fullrow-4022 label {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    font-size: 11.5px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    flex: 0 0 auto !important;
+  }
+  #section-desempenho-temporada .exclusions-fullrow-4022 input,
+  #public-sul-card-3276 .exclusions-fullrow-4022 input {
+    width: 14px !important;
+    height: 14px !important;
+    flex: 0 0 14px !important;
+    margin: 0 !important;
+  }
+}
+
+/* Ajuste fino para telas muito estreitas (<= 359px) */
+@media (max-width: 359px) {
+  .audience-dual-controls-3277 > .exclusions-triple-4022.audience-exclusions-3275,
+  #section-top-mandante-3264 > .audience-dual-controls-3277 > .exclusions-triple-4022.audience-exclusions-3275 {
+    padding: 3px 4px 4px !important;
+    column-gap: 4px !important;
+  }
+  .audience-dual-controls-3277 > .exclusions-triple-4022.audience-exclusions-3275 label,
+  #section-top-mandante-3264 > .audience-dual-controls-3277 > .exclusions-triple-4022.audience-exclusions-3275 label {
+    font-size: 9px !important;
+    letter-spacing: -0.2px !important;
+    gap: 2px !important;
+  }
+  .audience-dual-controls-3277 > .exclusions-triple-4022.audience-exclusions-3275 input,
+  #section-top-mandante-3264 > .audience-dual-controls-3277 > .exclusions-triple-4022.audience-exclusions-3275 input {
+    width: 11px !important;
+    height: 11px !important;
+    flex: 0 0 11px !important;
+  }
+
+  #section-desempenho-temporada .exclusions-fullrow-4022,
+  #public-sul-card-3276 .exclusions-fullrow-4022 {
+    padding: 5px 7px 6px !important;
+    gap: 0 8px !important;
+  }
+  #section-desempenho-temporada .exclusions-fullrow-4022 label,
+  #public-sul-card-3276 .exclusions-fullrow-4022 label {
+    font-size: 10.5px !important;
+    gap: 4px !important;
+  }
+  #section-desempenho-temporada .exclusions-fullrow-4022 input,
+  #public-sul-card-3276 .exclusions-fullrow-4022 input {
+    width: 13px !important;
+    height: 13px !important;
+    flex: 0 0 13px !important;
+  }
+}
+
+/* V4.0.23 — Botão flutuante "Voltar ao topo" + Paginação Clássicos/Rivais */
+#back-to-top-btn {
+  position: fixed;
+  right: 1.15rem;
+  bottom: 1.25rem;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.65rem 0.95rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(197, 160, 89, 0.55);
+  background: rgba(14, 71, 53, 0.94);
+  color: #F3DEAB;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+}
+#back-to-top-btn[hidden] {
+  display: none !important;
+}
+#back-to-top-btn:hover,
+#back-to-top-btn:focus-visible {
+  background: #145c45;
+  border-color: #C5A059;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+#back-to-top-btn:focus-visible {
+  outline: 2px solid #C5A059;
+  outline-offset: 2px;
+}
+#back-to-top-btn:active {
+  transform: scale(0.96);
+}
+
+html[data-theme="light"] #back-to-top-btn {
+  background: #104C37 !important;
+  border-color: #C5A059 !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 22px rgba(16, 76, 55, 0.28);
+}
+html[data-theme="light"] #back-to-top-btn:hover,
+html[data-theme="light"] #back-to-top-btn:focus-visible {
+  background: #176448 !important;
+  color: #F8E3A8 !important;
+}
+
+@media (max-width: 639px) {
+  #back-to-top-btn {
+    right: 0.85rem;
+    bottom: 0.95rem;
+    padding: 0.65rem 0.75rem;
+    min-width: 42px;
+    min-height: 42px;
+  }
+  #back-to-top-btn .back-to-top-label {
+    display: none;
+  }
+}
+
+/* Paginação na aba Clássicos dos Rivais (adaptada aos dois temas) */
+.rivals-pagination button {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(197, 160, 89, 0.3);
+  color: inherit;
+}
+html[data-theme="light"] .rivals-pagination button {
+  background: #f4f8f5;
+  border-color: #c5d7ca;
+  color: #203d2c;
+}
+html[data-theme="light"] .rivals-pagination button:not([disabled]):hover {
+  background: #e5f1e8;
+  border-color: #104C37;
 }

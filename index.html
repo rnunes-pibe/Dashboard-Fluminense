@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Fluminense FC | Dashboard Analítico">
   <meta name="twitter:description" content="Público, ocupação do Setor Sul, desempenho por temporada e histórico completo dos clássicos do Fluminense FC.">
-  <!-- Dashboard V4.0.25: redesign da capa (Início) com grid assimétrico de mesma altura, destaque dourado e marca d'água tricolor -->
+  <!-- Dashboard V4.0.27: escudo do Fluminense centralizado à direita no cartão principal, com transparência suave e sem bloco inferior -->
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -29,7 +29,7 @@
       }
     } catch (_) {}
   </script>
-  <link rel="stylesheet" href="./styles.css?v=4.0.25">
+  <link rel="stylesheet" href="./styles.css?v=4.0.27">
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-[#8A1538] selection:text-white">
 
@@ -93,13 +93,9 @@
       <div class="home-showcase-grid-4025">
         <section id="home-hero-panel" class="glass-panel home-hero-4025 rounded-3xl p-7 sm:p-10 shadow-2xl relative overflow-hidden border border-[#C5A059]/40">
           <div class="home-hero-pitch-4025" aria-hidden="true"></div>
-          <svg class="home-hero-crest-4025" viewBox="0 0 220 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M110 8 C144 26, 178 30, 206 32 C208 134, 176 206, 110 252 C44 206, 12 134, 14 32 C42 30, 76 26, 110 8 Z" fill="rgba(14,71,53,0.22)" stroke="#C5A059" stroke-width="5"/>
-            <path d="M110 20 C140 36, 169 40, 194 42 C195 132, 167 195, 110 238 C53 195, 25 132, 26 42 C51 40, 80 36, 110 20 Z" fill="rgba(138,21,56,0.18)" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/>
-            <path d="M26 112 H194" stroke="rgba(255,255,255,0.4)" stroke-width="8"/>
-            <path d="M26 122 H194" stroke="#0E4735" stroke-width="7"/>
-            <text x="110" y="158" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="64" letter-spacing="-3" fill="rgba(255,255,255,0.85)" stroke="#0E4735" stroke-width="2">FFC</text>
-          </svg>
+          <div class="home-hero-crest-wrap-4027" aria-hidden="true">
+            <img src="./escudo-fluminense.png" alt="" class="home-hero-crest-img-4027" loading="eager" decoding="async" />
+          </div>
           <div class="absolute -right-16 -bottom-16 w-80 h-80 rounded-full bg-gradient-to-br from-[#8A1538]/20 via-[#0E4735]/30 to-[#C5A059]/10 blur-3xl pointer-events-none"></div>
 
           <div class="home-hero-body-4025 relative z-10">
@@ -1232,7 +1228,7 @@
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-center gap-2">
       <p>Grandes são os outros, o Fluminense é enorme</p>
       <span class="hidden sm:inline" aria-hidden="true">•</span>
-      <p>Fluminense FC • Dashboard Analítico • <strong id="dashboard-version" class="font-semibold text-emerald-100/70">v4.0.25</strong></p>
+      <p>Fluminense FC • Dashboard Analítico • <strong id="dashboard-version" class="font-semibold text-emerald-100/70">v4.0.27</strong></p>
     </div>
   </footer>
 
@@ -1241,6 +1237,6 @@
     <span class="back-to-top-label">Topo</span>
   </button>
 
-  <script src="./app.js?v=4.0.25" defer></script>
+  <script src="./app.js?v=4.0.27" defer></script>
 </body>
 </html>

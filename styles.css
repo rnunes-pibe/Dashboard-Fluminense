@@ -4562,3 +4562,149 @@ html[data-theme="light"] .home-hero-crest-4025 {
     opacity: 0.11;
   }
 }
+
+/* V4.0.26 — Emblema do Fluminense no cartão principal:
+   integração suave ao fundo do painel sem recortes quadrados ou contraste duro. */
+.home-hero-crest-wrap-4026 {
+  position: absolute;
+  right: 1.65rem;
+  bottom: -0.65rem;
+  width: 196px;
+  height: 214px;
+  pointer-events: none;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-mask-image: radial-gradient(ellipse 76% 78% at 50% 48%, #000 68%, rgba(0, 0, 0, 0.25) 92%, transparent 100%);
+  mask-image: radial-gradient(ellipse 76% 78% at 50% 48%, #000 68%, rgba(0, 0, 0, 0.25) 92%, transparent 100%);
+}
+
+.home-hero-crest-img-4026 {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.22;
+  filter: saturate(0.85) contrast(0.98) drop-shadow(0 6px 16px rgba(14, 71, 53, 0.08));
+}
+
+html[data-theme="light"] .home-hero-crest-img-4026 {
+  opacity: 0.24;
+  mix-blend-mode: multiply;
+}
+
+@media (min-width: 1024px) {
+  .home-hero-crest-wrap-4026 {
+    right: 2.1rem;
+    bottom: -0.55rem;
+    width: 216px;
+    height: 236px;
+  }
+}
+
+@media (max-width: 767px) {
+  .home-hero-crest-wrap-4026 {
+    right: 0.65rem;
+    bottom: -0.6rem;
+    width: 132px;
+    height: 146px;
+  }
+  .home-hero-crest-img-4026 {
+    opacity: 0.16;
+  }
+}
+
+/* V4.0.27 — Escudo posicionado à direita do cartão principal, centralizado verticalmente
+   na área livre ao lado do texto, sem fundo retangular branco e com transparência suave. */
+.home-hero-crest-wrap-4026,
+.home-hero-crest-img-4026 {
+  display: none !important;
+}
+
+.home-hero-crest-wrap-4027 {
+  position: absolute;
+  top: 50%;
+  right: 1.4rem;
+  transform: translateY(-50%);
+  width: 175px;
+  height: 190px;
+  pointer-events: none;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  -webkit-mask-image: radial-gradient(ellipse 74% 76% at 50% 50%, #000 72%, rgba(0, 0, 0, 0.25) 92%, transparent 100%);
+  mask-image: radial-gradient(ellipse 74% 76% at 50% 50%, #000 72%, rgba(0, 0, 0, 0.25) 92%, transparent 100%);
+}
+
+.home-hero-crest-img-4027 {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: transparent !important;
+  opacity: 0.28;
+  filter: saturate(0.82) contrast(0.96);
+}
+
+html[data-theme="light"] .home-hero-crest-img-4027 {
+  opacity: 0.30;
+  mix-blend-mode: multiply;
+}
+
+@media (min-width: 1024px) {
+  .home-hero-4025 {
+    padding-right: 15.5rem !important;
+  }
+
+  .home-hero-body-4025 {
+    max-width: none;
+  }
+
+  .home-hero-crest-wrap-4027 {
+    top: 50%;
+    right: 2.2rem;
+    transform: translateY(-50%);
+    width: 198px;
+    height: 216px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .home-hero-4025 {
+    padding-right: 17rem !important;
+  }
+
+  .home-hero-crest-wrap-4027 {
+    right: 2.8rem;
+    width: 212px;
+    height: 230px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .home-hero-crest-wrap-4027 {
+    top: 50%;
+    right: 1.15rem;
+    transform: translateY(-50%);
+    width: 148px;
+    height: 162px;
+  }
+  .home-hero-crest-img-4027 {
+    opacity: 0.22;
+  }
+}
+
+@media (max-width: 639px) {
+  .home-hero-crest-wrap-4027 {
+    top: auto;
+    bottom: 0.65rem;
+    right: 0.65rem;
+    transform: none;
+    width: 96px;
+    height: 106px;
+  }
+  .home-hero-crest-img-4027 {
+    opacity: 0.16;
+  }
+}

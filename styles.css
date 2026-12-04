@@ -4369,3 +4369,196 @@ html[data-theme="light"] .rivals-pagination button:not([disabled]):hover {
     font-size: 10px !important;
   }
 }
+
+/* V4.0.25 — Reformulação da capa (Início):
+   - Desktop (>= 1024px): grid assimétrico (~73% Hero / ~27% coluna lateral),
+     mantendo a altura compacta do card principal (~350px) e ajustando os
+     3 cards laterais para fecharem exatamente na mesma altura (topo e base alinhados).
+   - Destaque dourado metálico em "Fluminense FC", textura geométrica sutil de campo,
+     marca d'água do escudo e micro-ícones nas linhas de resumo. */
+
+.home-showcase-grid-4025 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.home-hero-4025 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.home-hero-body-4025 {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  max-width: 39rem;
+}
+
+.home-hero-club-4025 {
+  color: #C5A059;
+  display: inline-block;
+}
+html[data-theme="light"] .home-hero-club-4025 {
+  color: #B48A36 !important;
+}
+
+.home-hero-bullets-4025 {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.home-hero-bullets-4025 li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  line-height: 1.45;
+}
+html[data-theme="light"] .home-hero-bullets-4025 li span {
+  color: #1F4734 !important;
+  font-weight: 500;
+}
+html[data-theme="light"] .home-hero-bullets-4025 li svg,
+html[data-theme="light"] .home-hero-bullets-4025 li i {
+  color: #B48A36 !important;
+  stroke: #B48A36 !important;
+}
+
+.home-hero-actions-4025 {
+  padding-top: 0.35rem;
+}
+
+/* Textura geométrica sutil de gramado + marca d'água do escudo no canto inferior direito */
+.home-hero-pitch-4025 {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  background-image:
+    radial-gradient(circle at 62% 52%, transparent 56px, rgba(197, 160, 89, 0.38) 57px, rgba(197, 160, 89, 0.38) 58.5px, transparent 60px),
+    linear-gradient(90deg, transparent 61.8%, rgba(197, 160, 89, 0.28) 62%, transparent 62.2%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 48px, transparent 48px 96px);
+}
+html[data-theme="light"] .home-hero-pitch-4025 {
+  opacity: 0.32;
+  background-image:
+    radial-gradient(circle at 62% 52%, transparent 56px, rgba(23, 99, 70, 0.18) 57px, rgba(23, 99, 70, 0.18) 58.5px, transparent 60px),
+    linear-gradient(90deg, transparent 61.8%, rgba(23, 99, 70, 0.14) 62%, transparent 62.2%),
+    repeating-linear-gradient(90deg, rgba(23, 99, 70, 0.028) 0 48px, transparent 48px 96px);
+}
+
+.home-hero-crest-4025 {
+  position: absolute;
+  right: 1.5rem;
+  bottom: -1.1rem;
+  width: 195px;
+  height: 230px;
+  pointer-events: none;
+  opacity: 0.14;
+  z-index: 1;
+}
+html[data-theme="light"] .home-hero-crest-4025 {
+  opacity: 0.18;
+}
+
+.home-summary-stack-4025 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .home-summary-stack-4025 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+/* Desktop (>= 1024px): Hero dita a altura (~350px) e os 3 cards laterais se ajustam
+   exatamente à mesma altura total com largura mais enxuta e melhor aproveitada */
+@media (min-width: 1024px) {
+  .home-showcase-grid-4025 {
+    grid-template-columns: minmax(0, 1fr) 278px;
+    gap: 1.15rem;
+    align-items: stretch;
+  }
+
+  .home-hero-4025 {
+    padding: 2.35rem 2.6rem !important;
+    min-height: 344px;
+  }
+
+  .home-hero-title-4025 {
+    font-size: 2.75rem !important;
+    line-height: 1.1 !important;
+  }
+
+  .home-hero-crest-4025 {
+    right: 1.75rem;
+    bottom: -1.15rem;
+    width: 215px;
+    height: 252px;
+  }
+
+  .home-summary-stack-4025 {
+    display: grid;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    height: 100%;
+  }
+
+  .home-summary-stack-4025 .home-summary-card {
+    padding: 0.85rem 1.15rem !important;
+    border-radius: 1rem !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
+  }
+
+  .home-summary-stack-4025 .home-summary-card > span:first-child {
+    font-size: 10.5px !important;
+    line-height: 1.2;
+  }
+
+  .home-summary-stack-4025 .home-summary-card > div {
+    font-size: 1.55rem !important;
+    line-height: 1.18 !important;
+    margin-top: 0.25rem !important;
+  }
+
+  .home-summary-stack-4025 .home-summary-card > p {
+    font-size: 11px !important;
+    line-height: 1.25;
+    margin-top: 0.2rem !important;
+  }
+}
+
+@media (min-width: 1280px) {
+  .home-showcase-grid-4025 {
+    grid-template-columns: minmax(0, 1fr) 296px;
+  }
+  .home-hero-title-4025 {
+    font-size: 3rem !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .home-hero-4025 {
+    padding: 1.35rem !important;
+  }
+  .home-hero-body-4025 {
+    gap: 0.9rem;
+  }
+  .home-hero-crest-4025 {
+    width: 135px;
+    height: 160px;
+    right: 0.5rem;
+    bottom: -0.9rem;
+    opacity: 0.11;
+  }
+}

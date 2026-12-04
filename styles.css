@@ -4255,3 +4255,117 @@ html[data-theme="light"] .rivals-pagination button:not([disabled]):hover {
   background: #e5f1e8;
   border-color: #104C37;
 }
+
+/* V4.0.24 — Opção 2: Catálogo de Clássicos mobile com as 4 colunas visíveis sem rolagem lateral */
+.classicos-comp-short { display: none; }
+.classicos-comp-full { display: inline; }
+
+@media (max-width: 767px) {
+  .classicos-comp-full { display: none; }
+  .classicos-comp-short { display: inline; }
+
+  #content-classicos-catalogo .catalog-scroll {
+    overflow-x: hidden !important;
+  }
+
+  #content-classicos-catalogo .classicos-catalog-table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse;
+  }
+
+  #content-classicos-catalogo .classicos-catalog-table th,
+  #content-classicos-catalogo .classicos-catalog-table td {
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  #content-classicos-catalogo .classicos-catalog-table thead th {
+    font-size: 9.5px !important;
+    letter-spacing: 0.01em !important;
+  }
+
+  #content-classicos-catalogo .classicos-catalog-table .table-sort-button {
+    gap: 2px;
+    font-size: 9.5px;
+    max-width: 100%;
+  }
+
+  #content-classicos-catalogo .classicos-catalog-table .sort-indicator {
+    font-size: 9px;
+  }
+
+  /* Distribuição proporcional das 4 colunas em 100% da tela mobile (~320px a 430px) */
+  #content-classicos-catalogo .classicos-catalog-table th:nth-child(1),
+  #content-classicos-catalogo .classicos-catalog-table td:nth-child(1) {
+    width: 24%;
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+
+  #content-classicos-catalogo .classicos-catalog-table th:nth-child(2),
+  #content-classicos-catalogo .classicos-catalog-table td:nth-child(2) {
+    width: 23%;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #content-classicos-catalogo .classicos-catalog-table th:nth-child(3),
+  #content-classicos-catalogo .classicos-catalog-table td:nth-child(3) {
+    width: 23%;
+    text-align: center;
+  }
+
+  #content-classicos-catalogo .classicos-catalog-table th:nth-child(4),
+  #content-classicos-catalogo .classicos-catalog-table td:nth-child(4) {
+    width: 30%;
+    max-width: none !important;
+    font-size: 10.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Badge de placar compacto dentro da coluna 3 */
+  #content-classicos-catalogo .classicos-catalog-table td:nth-child(3) > .catalog-score-compact {
+    height: 24px !important;
+    min-height: 24px !important;
+    padding: 2px 6px !important;
+    gap: 4px !important;
+    font-size: 10.5px !important;
+  }
+
+  #content-classicos-catalogo .classicos-catalog-table td:nth-child(3) > .catalog-score-compact .catalog-score-result {
+    width: 17px !important;
+    height: 17px !important;
+    min-width: 17px !important;
+    min-height: 17px !important;
+    flex: 0 0 17px !important;
+    font-size: 9px !important;
+  }
+
+  #content-classicos-catalogo .classicos-catalog-table tbody td[colspan] {
+    width: auto !important;
+    white-space: normal !important;
+  }
+}
+
+@media (max-width: 359px) {
+  #content-classicos-catalogo .classicos-catalog-table th,
+  #content-classicos-catalogo .classicos-catalog-table td {
+    padding-left: 2px !important;
+    padding-right: 2px !important;
+  }
+  #content-classicos-catalogo .classicos-catalog-table td:nth-child(1) { font-size: 9.5px; }
+  #content-classicos-catalogo .classicos-catalog-table td:nth-child(2) { font-size: 10px; }
+  #content-classicos-catalogo .classicos-catalog-table td:nth-child(4) { font-size: 9.5px; }
+  #content-classicos-catalogo .classicos-catalog-table td:nth-child(3) > .catalog-score-compact {
+    padding: 2px 4px !important;
+    gap: 3px !important;
+    font-size: 10px !important;
+  }
+}

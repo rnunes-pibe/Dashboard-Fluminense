@@ -1,4 +1,4 @@
-const DASHBOARD_VERSION = '4.0.23';
+const DASHBOARD_VERSION = '4.0.24';
 
 // V3.2.59 — Aba Público: sem linhas de grade internas; manter somente
 // a linha inferior do eixo X nos gráficos verticais e a linha esquerda
@@ -4882,7 +4882,7 @@ function renderClassicosTable(data) {
       <td class="p-3 text-white/90">${escapeHtml(formatCatalogDate(c.data))}</td>
       <td class="p-3 font-sans font-bold text-white">${escapeHtml(c.adv)}</td>
       <td class="p-3 text-center">${resultBadge(c)}</td>
-      <td class="p-3 font-sans text-[11px] text-white/80 max-w-[170px] truncate" title="${escapeHtml(c.torneio)}">${escapeHtml(c.torneio)}</td>
+      <td class="p-3 font-sans text-[11px] text-white/80 max-w-[170px] truncate" title="${escapeHtml(c.torneio)}"><span class="classicos-comp-full">${escapeHtml(c.torneio)}</span><span class="classicos-comp-short" aria-hidden="true">${escapeHtml(compactCompetitionName(c.torneio))}</span></td>
     </tr>`).join('');
 
   if (pag) {
